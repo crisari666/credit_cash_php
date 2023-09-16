@@ -1,0 +1,156 @@
+<div class="portlet box dark">
+	<div class="portlet-title">
+		<div class="caption">
+			<i class="fa fa-plus"></i>Tarjeta Nueva </div>
+	</div>
+	<div class="portlet-body">
+		<div class="row">
+			<form id="form_tarjeta" method="POST" role="form" autocomplete="off">
+				<div class="col-md-4"><div class="form-group">
+					<div class="input-group ui-widget">
+						<div class="input-group-addon bold bg-blue-ebonyclay bg-font-blue-ebonyclay">Fecha</div>
+						<input type="text"  <?php echo $_SESSION['data_user']->level=='admin' ? '': 'disabled="true"' ?> data-date-end-date="0d" id="fecha" class="form-control" id="" required="true" value="<? echo date('Y-m-d'); ?>">
+					</div>
+				</div></div>
+				<div class="col-md-4"><div class="form-group">
+					<div class="input-group ui-widget">
+						<div class="input-group-addon bold bg-blue-ebonyclay bg-font-blue-ebonyclay">Nombre</div>
+						<input type="text" id="name" class="form-control" id="" required="true" placeholder="">
+					</div>
+				</div></div>
+				<div class="col-md-4"><div class="form-group">
+					<div class="input-group ui-widget">
+						<div class="input-group-addon bold bg-blue-ebonyclay bg-font-blue-ebonyclay">Direccion</div>
+						<input type="text" id="direccion" class="form-control" id="" required="true" placeholder="">
+					</div>
+				</div></div>
+				<div class="col-md-4"><div class="form-group">
+					<div class="input-group ui-widget">
+						<div class="input-group-addon bold bg-blue-ebonyclay bg-font-blue-ebonyclay">Telefono</div>
+						<input type="text" id="tel" class="form-control" id="" required="true" placeholder="">
+					</div>
+				</div></div>
+				<div class="col-md-4"><div class="form-group">
+					<div class="input-group ui-widget">
+						<div class="input-group-addon bold bg-blue-ebonyclay bg-font-blue-ebonyclay">Ocupacion</div>
+						<input type="text" id="ocupacion" class="form-control" required="true" placeholder="">
+					</div>
+				</div></div>
+				<div class="col-md-4"><div class="form-group">
+					<div class="input-group">
+						<div class="input-group-addon bold bg-blue-ebonyclay bg-font-blue-ebonyclay">Porcentaje</div>
+						<input type="number" <?php echo $_SESSION['data_user']->level=='admin' ? '': 'readonly="true"' ?> id="porcentaje" class="form-control" required="true" value="20" placeholder="">
+						<div class="input-group-addon bold bg-blue-ebonyclay bg-font-blue-ebonyclay">%</div>
+					</div>
+				</div></div>
+				<div class="col-md-4"><div class="form-group">
+					<div class="input-group">
+						<div class="input-group-addon bold bg-blue-ebonyclay bg-font-blue-ebonyclay">Prestamo</div>
+						<input type="text" id="prestamo" value="0" class="form-control" required="true" placeholder="">
+						<div class="input-group-addon bold bg-blue-ebonyclay bg-font-blue-ebonyclay">USD</div>
+					</div>
+				</div></div>
+				<div class="col-md-4"><div class="form-group">
+					<div class="input-group">
+						<div class="input-group-addon bold bg-blue-ebonyclay bg-font-blue-ebonyclay">Total</div>
+						<input type="text" disabled="true" value="0" readonly="true" id="total_pago" class="form-control" id="total_pago">
+					</div>
+				</div></div>
+				<div class="col-md-4"><div class="form-group">
+					<div class="input-group">
+						<div class="input-group-addon bold bg-blue-ebonyclay bg-font-blue-ebonyclay">Diario:</div>
+						<input type="text" id="diario" value="0" class="form-control" required="true" placeholder="">
+						<div class="input-group-addon bold bg-blue-ebonyclay bg-font-blue-ebonyclay">USD</div>
+					</div>
+				</div></div>
+				<div class="col-md-4"><div class="form-group">
+					<div class="input-group">
+						<div class="input-group-addon bold bg-blue-ebonyclay bg-font-blue-ebonyclay">Nro Cuotas</div>
+						<input type="text" id="n_cuotas" class="form-control" value="24" required="true" placeholder="">
+					</div>
+				</div></div>
+				<?php if ($level == 'admin'): ?>
+				<div class="col-md-4"><div class="form-group">
+					<div class="input-group">
+						<div class="input-group-addon bold bg-blue-ebonyclay bg-font-blue-ebonyclay">Vendedor</div>
+						<select id="id_ventor" class="form-control" required="true">
+								<option value="">--Funcionario  --</option>
+							<?php foreach ($clientes->result() as $k => $v): ?>
+								<option value="<? echo $v->id; ?>"><? echo $v->user; ?></option>
+							<?php endforeach ?>
+						</select>
+					</div>
+				</div></div>
+				<?php else: ?>
+					<input type="hidden" id="id_ventor" value="<? echo $_SESSION['data_user']->id; ?>">
+				<?php endif ?>
+				<div class="clearfix"></div>
+				<hr>
+				<div class="col-md-4"><div class="form-group">
+					<div class="input-group">
+						<div class="input-group-addon bold bg-blue-ebonyclay bg-font-blue-ebonyclay">Abonos</div>
+						<input type="text" id="abonos"  readonly="true" class="form-control" required="true" placeholder="0">
+					</div>
+				</div></div>
+				<div class="col-md-4"><div class="form-group">
+					<div class="input-group">
+						<div class="input-group-addon bold bg-blue-ebonyclay bg-font-blue-ebonyclay">N° Cuota</div>
+						<input type="text" id="cant_cuotas" readonly="true"  class="form-control" required="true" placeholder="0">
+					</div>
+				</div></div>
+				<div class="col-md-4"><div class="form-group">
+					<div class="input-group">
+						<div class="input-group-addon bold bg-blue-ebonyclay bg-font-blue-ebonyclay">Saldo Pendiente</div>
+						<input type="text" id="saldo_pendiente" readonly="true"  class="form-control" id="" required="true">
+					</div>
+				</div></div>
+				<div class="col-md-4"><div class="form-group">
+					<div class="input-group">
+						<div class="input-group-addon bold bg-blue-ebonyclay bg-font-blue-ebonyclay">Cuotas Restantes</div>
+						<input type="text" id="cuotas_restantes" readonly="true"  class="form-control" required="true" placeholder="">
+					</div>
+				</div></div>
+				<div class="clearfix"></div>
+				<div class="col-md-12">
+					<div class="alert alert-block alert-success" style="display:none" id="alert_success">
+						<h4 class="alert-heading">Cliente creado</h4>
+					</div>
+					<div class="alert alert-block alert-success" style="display:none" id="alert_error">
+						<h4 class="alert-heading">Usuario creado</h4>
+					</div>
+				</div>
+				<div class="col-md-3">
+					<button type="submit" id="btn_submit" class="btn btn-default font-red bold">Crear Tarjeta</button>
+				</div>
+			</form>
+		</div>
+	</div>
+</div>
+<script src="<? echo base_url(); ?>assets/global/plugins/bootstrap-datepicker/js/bootstrap-datepicker.min.js" type="text/javascript"></script>
+<link href="<? echo base_url(); ?>assets/global/plugins/bootstrap-timepicker/css/bootstrap-timepicker.min.css" rel="stylesheet" type="text/css" />
+<script src="<? echo base_url(); ?>assets/global/plugins/bootstrap-timepicker/js/bootstrap-timepicker.min.js" type="text/javascript"></script>
+<script type="text/javascript">
+	$.fn.datepicker.dates['en'] = {
+		days: ["Domingo", "Lunes", "Martes", "Miercoles", "Jueves", "Viernes", "Sabado"],
+		daysShort: ["Dom", "Lun", "Mar", "Mie", "Jue", "Vie", "Sab"],
+		daysMin: ["Do", "Lu", "Ma", "Mi", "Ju", "Vi", "Sa"],
+		months: ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"],
+		monthsShort: ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"],
+		today: "Today",
+		clear: "Clear",
+		titleFormat: "yyyy MM dd", /* Leverages same syntax as 'format' */
+		weekStart: 0,
+		orientation: 'bottom',
+		autoclose: true
+	};
+	$(function(){
+		$('#fecha').datepicker({
+			startView: "days", 
+			minViewMode: "days",
+			autoclose: true,
+			format: "yyyy-mm-dd",
+			titleFormat: "yyyy MM DD",
+		});
+	});
+</script>
+<script src="<? echo base_url() ?>assets/js/add_target.js?<? echo strtotime(date('Y-m-d H:i:s')); ?>" type="text/javascript"></script>

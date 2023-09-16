@@ -1,0 +1,42 @@
+.casilla_tarjeta {
+  margin: 0;
+  border: 1px solid;
+  padding: 10px;
+  position: relative; }
+  .casilla_tarjeta .close {
+    position: absolute;
+    top: 5px;
+    right: 5px; }
+
+.menu_responsive {
+  text-align: center; }
+  .menu_responsive ul {
+    padding: 0;
+    margin-top: 10px;
+    display: inline-block; }
+    .menu_responsive ul li {
+      border-left: 1px solid #b2a8a8;
+      display: inline-block;
+      min-width: 30px;
+      padding: 10px;
+      font-size: 20px; }
+
+table.dataTable tbody th, table.dataTable tbody td {
+  padding: 2px 2px !important; }
+
+table.dataTable thead th, table.dataTable thead td {
+  padding: 2px 2px;
+  padding-top: 2px;
+  padding-right: 2px;
+  padding-bottom: 2px;
+  padding-left: 2px;
+  border-bottom: 1px solid #111; }
+
+table.dataTable tfoot th, table.dataTable tfoot td {
+  padding: 2px !important;
+  border-top: 1px solid #111; }
+
+tr.tr_user a {
+  text-decoration: none !important; }
+
+/*# sourceMappingURL=styles.css.map */

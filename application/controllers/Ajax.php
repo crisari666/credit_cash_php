@@ -1,0 +1,412 @@
+<?php
+defined('BASEPATH') OR exit('No direct script access allowed');
+
+class Ajax extends CI_Controller {
+
+	public function __construct(){
+		parent::__construct();
+		$this->load->model('Main_model');
+	}
+	public function add_aporte_capital(){
+		$fecha = $_POST['fecha'];
+		$id_ventor = $_POST['id_user'];
+		$monto = $_POST['monto'];
+		$sql = $this->db->query('SELECT * FROM aporte_capital WHERE fecha="'.$fecha.'" AND id_user="'.$id_ventor.'"');
+		if($sql->num_rows() == 0){
+			$this->db->query('INSERT INTO aporte_capital (fecha,id_user,monto) VALUES ("'.$fecha.'","'.$id_ventor.'","'.$monto.'")');
+			$diferencia = $monto;
+		}else {
+			$monto_anterior = $sql->result()[0]->monto;
+			$diferencia = $monto - $monto_anterior;
+			$this->db->query('UPDATE aporte_capital SET monto="'.$monto.'" WHERE fecha="'.$fecha.'" AND id_user="'.$id_ventor.'"');
+		}
+		$fecha2 = $_POST['fecha'].' 00:00:00';
+		$sql2 = $this->db->query('SELECT * FROM cuadre WHERE id_user="'.$id_ventor.'" AND date>="'.$fecha2.'"');
+		foreach ($sql2->result() as $key => $c) {
+			$ci = (int)$c->ci+(int)$diferencia;
+			$caja = (int)$c->caja+(int)$diferencia;
+			$id = $c->id;
+			$this->db->query('UPDATE cuadre SET ci="'.$ci.'",caja="'.$caja.'" WHERE id="'.$id.'"');
+		}
+		echo 1;
+	}
+	public function add_capital(){
+		$level = $_SESSION['data_user']->level;
+		if($level == 'admin'){
+			$aporte_c = (int)$_POST['a_c'];
+			$porcentaje = (int)$_POST['porcentaje'];
+			$gastos = (int)$_POST['gastos'];
+			$capitalG = (int)$_POST['capitalG'];
+			$caja = $_POST['caja'];
+			$id_ventor = $_POST['id_ventor'];
+			$date =  date('Y-m-d H:i:s');
+			$sql = $this->db->query('SELECT id FROM capital_diario WHERE fecha>="'.date('Y-m-d 00:00:00').'" AND id_ventor="'.$id_ventor.'" LIMIT 1');
+			if($sql->num_rows() == 1){
+				$id = $sql->result()[0]->id;
+				 $this->db->query('UPDATE capital_diario SET fecha="'.$date.'",porcentaje="'.$porcentaje.'",caja="'.$caja.'",capital_g="'.$capitalG.'",aporte_c="'.$aporte_c.'",gastos="'.$gastos.'" WHERE id="'.$id.'"');
+			} else {
+				$this->db->query('INSERT INTO capital_diario (fecha,porcentaje,caja,capital_g,id_ventor,aporte_c,gastos) VALUES ("'.$date.'","'.$porcentaje.'","'.$caja.'","'.$capitalG.'","'.$id_ventor.'","'.$aporte_c.'","'.$gastos.'")');
+			}
+			echo 1;
+		}
+	}
+	public function add_abono(){
+		date_default_timezone_set('America/Bogota');
+		$id = $_POST['id_card'];
+		$card = $this->db->query('SELECT * FROM cards WHERE id="'.$id.'" LIMIT 1');
+		if($card->num_rows() > 0){
+			$fecha = date('Y-m-d H:i:s');
+			$card = $card->result()[0];
+			$abonos = $card->abono;
+			$pagos = $card->casillas;
+			$n_cuotas = $card->n_cuotas;
+			$monto = $_POST['abono'];
+			$prestamo = $card->total;
+			$saldo_pendinte = $card->saldo_pendiente;
+			$info = (object)array('fecha'=>$fecha, 'val'=>$monto);
+			$hoy = date('Y-m-d');
+			$last_pago = explode(' ', $card->last_pay)[0];
+			if ($hoy == $last_pago) {
+				$last_pago = $monto + $card->val_last_pay;
+			}else {
+				$last_pago = $monto;
+			}
+			if($pagos == ''){
+				$array[] = $info;
+			}else {
+				$array = json_decode($card->casillas);
+				$array[] = $info;
+			}
+			$id_user = $card->id_ventor;
+			$this->db->query('INSERT INTO casillas (date,id_user,id_card,val) VALUES ("'.$fecha.'","'.$id_user.'","'.$id.'","'.$monto.'")');
+			$total_abonos = $this->db->query('SELECT SUM(val) AS total_abonos FROM casillas WHERE id_card="'.$id.'"')->result()[0]->total_abonos;
+			$saldo_pendiente = $prestamo - $total_abonos;
+			$cuotas_restantes = $n_cuotas - count($array);
+			$casillas = $this->db->escape(json_encode($array));
+			$this->db->query('UPDATE cards SET last_pay="'.$fecha.'",casillas='.$casillas.',cuotas_restantes="'.$cuotas_restantes.'",val_last_pay="'.$last_pago.'",saldo_pendiente="'.$saldo_pendiente.'" WHERE id="'.$id.'"');
+			$data['saldo_pendiente'] = $saldo_pendiente;
+			$data['last_pay'] = $last_pago;
+			echo json_encode($data);
+		}
+	}
+	public function add_cobrador(){
+		$user = $this->db->escape($_POST['user']);
+		$pass = md5($_POST['password']);
+		$fecha = date('Y-m-d H:i:s');
+		$this->db->query('INSERT INTO users (user,password,date,level) VALUES ('.$user.',"'.$pass.'","'.$fecha.'","ventor")');
+		echo 1;
+	}
+	public function add_gasto(){
+		ini_set('memory_limit', '8M');
+		$level = $_SESSION['data_user']->level;
+		$fecha = date('Y-m-d H:i:s');
+		$title = (string)$_POST['nombre'];
+		$valor = $_POST['monto'];
+		$descr = (string)$_POST['descripcion'];
+		$id_user =  $_POST['id_user']== 0? $_SESSION['data_user']->id: $_POST['id_user'];
+		$this->db->query('INSERT INTO gastos(nombre, monto, fecha, descripcion, id_user) VALUES ("'.$title.'","'.$valor.'","'.$fecha.'","'.$descr.'","'.$id_user.'")');
+		$sql = $this->db->query('SELECT * FROM gastos ORDER BY id DESC LIMIT 1');
+		echo json_encode($sql->result());
+	}
+	public function autocomplete(){
+		$val = $_POST['term'];
+		$sql = $this->db->query('SELECT nombre, id FROM clientes WHERE nombre LIKE "%'.$val.'%"');
+		$array = [];
+		foreach ($sql->result() as $key => $v) {
+			$array[] = array('label'=>$v->nombre,'value'=>$v->id);
+		}
+		echo json_encode($array);
+	}
+	public function card_to_mora(){
+		$id = $_POST['id_card'];
+		$status = $_POST['status'];
+		$this->db->query('UPDATE cards SET status="'.$status.'" WHERE id="'.$id.'"');
+		echo json_encode(array('response'=>1));
+	}
+	public function change_date_gasto_ventor(){
+		header("Expires: Tue, 01 Jan 2000 00:00:00 GMT");
+		header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
+		header("Cache-Control: post-check=0, pre-check=0", false);
+		header("Pragma: no-cache");
+		$this->output->cache(0);
+		$this->output->delete_cache();
+		$level = $_SESSION['data_user']->level;
+		$f1 = $_POST['fecha'];
+		$id_user = $this->uri->segment(3);
+		$sql =  $this->Main_model->gastos_ventor_id($f1,$id_user);
+		echo json_encode($sql->result());
+	}
+	public function change_day_cuadre(){
+		if(isset($_SESSION['data_user'])){
+			$f = $_POST['fecha'];
+			$f1 = $_POST['fecha'].' 00:00:00';
+			$f2 = $_POST['fecha_2'].' 23:59:59';
+			$id_ventor = $_POST['id_user'];
+			$cobros_dia = $this->db->query('SELECT SUM(val) as cobros FROM casillas WHERE (date BETWEEN "'.$f1.'" AND "'.$f2.'") AND id_user="'.$id_ventor.'"')->result()[0]->cobros;
+			$prestamos = $this->db->query('SELECT SUM(cards.prestamo) AS prestamos FROM cards WHERE (date>="'.$f1.'" AND date<="'.$f2.'") AND id_ventor="'.$id_ventor.'"')->result()[0]->prestamos;
+			$gastos = $this->db->query('SELECT SUM(monto) AS gastos FROM gastos WHERE (fecha>="'.$f1.'" AND fecha<="'.$f2.'") AND id_user="'.$id_ventor.'"')->result()[0]->gastos;
+			$ac = $this->db->query('SELECT SUM(monto) AS ac  FROM aporte_capital WHERE fecha="'.$f.'" AND id_user="'.$id_ventor.'"')->result()[0]->ac;
+			$f_ = strtotime('-1 day',strtotime($f));
+			$f_ = date('Y-m-d',$f_);
+			$f1_ = $f_.' 00:00:00';
+			$sql2 = $this->db->query('SELECT * FROM cuadre WHERE id_user="'.$id_ventor.'" AND date<"'.$f1.'" ORDER BY date DESC LIMIT 1');
+			if($sql2->num_rows()== 1){
+				$ci = $sql2->result()[0]->caja;
+			}else {
+				$ci = 0;
+			}
+			$array = array(
+				'ci' => (int)$ci,
+				'cobros' => (int)$cobros_dia,
+				'prestamos' => (int)$prestamos,
+				'gastos' => (int)$gastos,
+				'ac' => (int)$ac
+				);
+			echo json_encode($array);
+		}
+	}
+	public function change_date_gasto(){
+		$level = $_SESSION['data_user']->level;
+		$f1 = $_POST['fecha'];
+		$sql =  $this->Main_model->gastos($f1);
+		echo json_encode($sql->result());
+	}
+	public function check_user(){
+		$user = $_POST['user'];
+		$sql = $this->db->query('SELECT id FROM users WHERE user="'.$user.'" LIMIT 1');
+		if($sql->num_rows() > 0){
+			echo 1;
+		} else {
+			echo 0;
+		}
+	}
+	public function confirmar_cuadre(){
+		$hoy = date('Y-m-d 00:00:00');
+		$id_ = $_POST['id_ventor'];
+		$this->db->query('UPDATE cuadre SET status="1" WHERE id_user="'.$id_.'" AND date>="'.$hoy.'"');
+		echo 1;
+	}
+	public function crear_tarjeta(){
+		if(isset($_SESSION['data_user'])){
+
+			$fecha = $_POST['fecha'].' '.date('H:i:s');
+			$name = $_POST['name'];
+			$direccion = $_POST['direccion'];
+			$tel = $_POST['tel'];
+			$ocupacion = $_POST['ocupacion'];
+			$prestamo = $_POST['prestamo'];
+			$total = $_POST['total'];
+			$diario = $_POST['diario'];
+			$n_cuotas = $_POST['n_cuotas'];
+			$id_ventor = $_POST['id_ventor'];
+			$this->db->query('INSERT INTO cards 
+				(date,nombre,direccion,ocupacion,tel,prestamo,total,pago_diario,n_cuotas,saldo_pendiente,cuotas_restantes,id_ventor) VALUES 
+				("'.$fecha.'","'.$name.'","'.$direccion.'","'.$ocupacion.'","'.$tel.'","'.$prestamo.'","'.$total.'","'.$diario.'","'.$n_cuotas.'","'.$total.'","'.$n_cuotas.'","'.$id_ventor.'");
+			');
+			$id = $this->db->insert_id();
+			$array = array(
+				'response' => 1,
+				'id' => $id
+			);
+			echo json_encode($array);
+		}
+	}
+	public function delete_card(){
+		$id = $_POST['id'];
+		$this->db->query('DELETE FROM cards WHERE id="'.$id.'"');
+		$this->db->query('DELETE FROM casillas WHERE id_card="'.$id.'"');
+		echo 1;
+	}
+	public function delete_gasto(){
+		ini_set('memory_limit', '8M');
+		$level = $_SESSION['data_user']->level;
+		$id = $_POST['id'];
+		if($level=='admin'){
+			$this->db->query('DELETE FROM gastos WHERE id="'.$id.'"');
+		}else{
+			$this->db->query('DELETE FROM gastos WHERE id="'.$id.'" AND fecha>="'.date('Y-m-d 00:00:00').'"');
+		}
+		echo 1;
+	}
+	public function edit_date_card(){
+		$fecha = $_POST['fecha'].' 00:00:00';
+		$id = $_POST['id_card'];
+		$this->db->query('UPDATE cards SET date="'.$fecha.'" WHERE id="'.$id.'"');
+		echo json_encode(array('response'=>1));
+	}
+	public function edit_input_card(){
+		$val = $_POST['val'];
+		$columna = $_POST['column'];
+		$id_card = $_POST['id_card'];
+		$this->db->query('UPDATE cards SET '.$columna.'="'.$val.'" WHERE id="'.$id_card.'"');
+		echo json_encode(array('response'=>1));
+	}
+	public function load_card(){
+		$id_card = $this->uri->segment(3);
+		$data['card'] = $this->db->query('SELECT * FROM cards WHERE id="'.$id_card.'" LIMIT 1')->result()[0];
+		$data['casillas'] = $this->db->query('SELECT * FROM casillas WHERE id_card="'.$id_card.'" ORDER BY id ASC');
+		$this->load->view('admin/manage_card',$data);
+	}
+	public function load_view(){
+		$view = $_POST['view'];
+		$data['level'] = $_SESSION['data_user']->level;
+		if($view=='prestamos'){
+			$data['clientes'] = $this->Main_model->list_prestamos();
+		}else if($view=='gastos'){
+			$hoy = date('Y-m-d');
+			$data['gastos'] = $this->Main_model->gastos($hoy)->result();
+		}else if($view=='cuadre'){
+				$hoy = date('Y-m-d');
+			$id_ventor = $_SESSION['data_user']->id;
+			$data['ac'] = (int)$this->db->query('SELECT SUM(monto) AS total FROM aporte_capital WHERE id_user="'.$id_ventor.'" AND fecha="'.$hoy.'"')->result()[0]->total;
+			$data['recogida'] = $this->Main_model->recogida_ventor_id($id_ventor);
+			$name_ventor = $this->Main_model->user_by_id($id_ventor);
+			$data['gastos'] = $this->Main_model->gastos_ventor_id_sum($id_ventor);
+			$data['total_prestamos'] = $this->Main_model->prestamos_dia_ventor_id($id_ventor);
+			$data['caja_inicial'] = $this->Main_model->caja_inicial_ventor_id($id_ventor);
+			$data['caja'] = $data['caja_inicial'] + $data['recogida'] - $data['total_prestamos'] - $data['gastos']+ $data['ac'];
+			$this->Main_model->cuadre_ventor($data,$id_ventor);
+			$data['status'] = $this->db->query('SELECT status FROM cuadre WHERE id_user="'.$id_ventor.'" AND date>="'.$hoy.' 00:00:00"')->result()[0]->status;
+		}else if($view=='lista'){
+			$data['clientes'] = $this->Main_model->list_cards();
+		}
+		$this->load->view('admin/'.$view,$data,false);
+	}
+	public function order_tr(){
+		foreach ($_POST['pos'] as $key => $c) {
+			$id = $c['id'];
+			$pos = $c['pos'];
+			$this->db->query('UPDATE cards SET pos="'.$pos.'" WHERE id="'.$id.'"');
+		}
+		echo 1;
+	}
+	public function prestamos_ventor(){
+		$f = $_POST['fecha'];
+		$f1 = $f.' 00:00:00';
+		$f2 = $f.' 23:59:59';
+		$id_user = $_POST['id_user'];
+		$sql  = $this->db->query('SELECT * FROM cards WHERE (date BETWEEN "'.$f1.'" AND "'.$f2.'") AND  id_ventor="'.$id_user.'"');
+		echo json_encode($sql->result());
+	}
+	public function remove_abono(){
+		$array = [];
+		$id = $_POST['id'];
+		$f = $_POST['date'];
+		$f1 = $f.' 00:00:00';
+		$f2 = $f.' 23:59:59';
+		$abono = $this->db->query('SELECT * FROM casillas WHERE id="'.$id.'"')->result()[0];
+		$val = $abono->val;
+		$id_user = $abono->id_user;
+		$id_card = $abono->id_card;
+		$this->db->query('DELETE FROM casillas WHERE id="'.$id.'"');
+		$total_pagos = $this->db->query('SELECT SUM(val) AS pagos FROM casillas WHERE id_card="'.$id_card.'"')->result()[0]->pagos;
+		$pagos_dia = $this->db->query('SELECT SUM(val) AS pagos FROM casillas WHERE date>="'.$f1.'" AND id_card="'.$id_card.'"')->result()[0]->pagos;
+		$sql = $this->db->query('SELECT date FROM casillas WHERE id_card ="'.$id_card.'" ORDER BY date DESC LIMIT 1');
+		$last_pago =  $sql->num_rows()>0? $sql->result()[0]->date : '0000-00-00 00:00:00';
+		$sql2 = $this->db->query('SELECT date,val FROM casillas WHERE id_card="'.$id_card.'"');
+		foreach ($sql2->result() as $key => $p) {
+			$fecha = $p->date;
+			$monto = $p->val;
+			$info = (object)array('fecha'=>$fecha, 'val'=>$monto);
+			$array[] = $info;
+		}
+		$card = $this->db->query('SELECT * FROM cards WHERE id="'.$id_card.'"')->result()[0];
+		$pendiente = $card->total - $total_pagos;
+		$pagos = $this->db->escape(json_encode($array));
+		$this->db->query('UPDATE cards SET val_last_pay="'.$pagos_dia.'",saldo_pendiente="'.$pendiente.'", last_pay="'.$last_pago.'",casillas="'.$pagos.'" WHERE id="'.$id_card.'"');
+		$this->_cuadre_ventor($id_user);
+		echo 1;
+	}
+	public function save_edit_gasto(){
+		$level = $_SESSION['data_user']->level;
+		if($level=='admin'){
+			$title = (string)$_POST['nombre'];
+			$valor = $_POST['monto'];
+			$descr = (string)$_POST['descripcion'];
+			$id = $_POST['id'];
+			$this->db->query('UPDATE gastos SET nombre="'.$title.'",monto="'.$valor.'",descripcion="'.$descr.'" WHERE id="'.$id.'"');
+			echo 1;
+		}
+	}
+	public function update_cuadre_ventor(){
+		$id_ventor = $_POST['id_user'];
+		$fecha = $_POST['fecha'].' 23:59:59';
+		$f1 = $_POST['fecha'].' 00:00:00';
+		$cobros = $_POST['datos']['cobros'];
+		$prestamos = $_POST['datos']['prestamos'];
+		$gastos = $_POST['datos']['gastos'];
+		$ci = $_POST['datos']['ci'];
+		$caja = $_POST['datos']['caja'];
+		//cuadres siguientes
+		$sql = $this->db->query('SELECT * FROM cuadre WHERE id_user="'.$id_ventor.'" AND date >= "'.$f1.'" ORDER BY id ASC LIMIT 2');
+
+		//Cuadre del dia
+		$sql_ = $this->db->query('SELECT * FROM cuadre WHERE id_user="'.$id_ventor.'" AND date>="'.$f1.'" AND date <= "'.$fecha.'" LIMIT 1');
+
+
+		//Cuadre anterior
+		$sql_last = $this->db->query('SELECT * FROM cuadre WHERE id_user="'.$id_ventor.'" AND date <="'.$f1.'" ORDER BY id DESC LIMIT 1');
+
+		if($sql_->num_rows() == 0){
+			$this->db->query('INSERT INTO cuadre (id_user,recogida,prestamos,gastos,caja,date,ci) VALUES ("'.$id_ventor.'","'.$cobros.'","'.$prestamos.'","'.$gastos.'","'.$caja.'","'.$fecha.'","'.$ci.'")');
+		}else {
+			$id = $sql_->result()[0]->id;
+			$this->db->query('UPDATE cuadre SET ci="'.$ci.'",caja="'.$caja.'" WHERE id_user="'.$id_ventor.'" AND date="'.$fecha.'"');
+			
+		}
+		if ($sql->num_rows() > 0) {
+
+			if($sql_->num_rows() == 1){
+				$last = $sql_->result()[0];
+				$ci_last = $last->ci;
+				$ca_last = $last->caja;
+				$ci_dife = $ci - $ci_last;
+				$ca_dife = $caja - $ca_last;
+			} else {
+				$ci_dife = $ci;
+				$ca_dife = $caja;
+			}
+
+
+			if($ci_dife != 0 || $ca_dife != 0){
+				$sql2 = $this->db->query('SELECT * FROM cuadre WHERE id_user="'.$id_ventor.'" AND date>="'.$fecha.'"');
+				foreach ($sql2->result() as $k => $v) {
+					$id = $v->id;
+					$ci_ = $v->ci+$ci_dife;
+					$ca_ =	$v->caja+$ca_dife;
+					$this->db->query('UPDATE cuadre SET ci="'.$ci_.'",caja="'.$ca_.'" WHERE id="'.$id.'"');
+				}
+			} 
+		}
+		echo 1;
+	}
+	public function update_user(){
+		$user = $this->db->escape($_POST['user']);
+		$pass = md5($_POST['password']);
+		$id = $_POST['id_user'];
+		$fecha = date('Y-m-d H:i:s');
+		if($pass != ''){
+			$this->db->query('UPDATE users SET user='.$user.', password="'.$pass.'" WHERE id="'.$id.'"');
+		}else {
+			$this->db->query('UPDATE users SET user='.$user.' WHERE id="'.$id.'"');
+		}
+		echo 1;
+	}
+
+	//Meotodos funcionales de ajax
+
+	public function _cuadre_ventor($id_ventor){
+		$hoy = date('Y-m-d');
+		$data['ac'] = (int)$this->db->query('SELECT SUM(monto) AS total FROM aporte_capital WHERE id_user="'.$id_ventor.'" AND fecha="'.$hoy.'"')->result()[0]->total;
+		$data['recogida'] = $this->Main_model->recogida_ventor_id($id_ventor);
+		$data['gastos'] = $this->Main_model->gastos_ventor_id_sum($id_ventor);
+		$data['total_prestamos'] = $this->Main_model->prestamos_dia_ventor_id($id_ventor);
+		$data['caja_inicial'] = $this->Main_model->caja_inicial_ventor_id($id_ventor);
+		$data['caja'] = $data['caja_inicial'] + $data['recogida'] - $data['total_prestamos'] - $data['gastos'];
+		$this->Main_model->cuadre_ventor($data,$id_ventor);
+	}
+ 	
+}
+
+/* End of file Ajax */
+/* Location: ./application/controllers/Ajax */

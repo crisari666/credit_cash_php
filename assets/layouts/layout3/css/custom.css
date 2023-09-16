@@ -1,0 +1,688 @@
+@charset "UTF-8";
+/* here you can put your own css to customize and override the theme */
+/*# sourceMappingURL=custom.scss.map */
+@import url("https://fonts.googleapis.com/css?family=Nothing+You+Could+Do");
+body {
+  font-size: 14px;
+  background: #2f373e;
+  /*background-image: url(https://fullplay.com.co/assets/images/bg_black.png) !important;*/ }
+
+.banners {
+  width: 100%;
+  overflow: hidden; }
+  .banners img {
+    width: 100%;
+    display: none; }
+
+.bg_camp {
+  background-image: url("https://www.fullplay.com.co/assets/images/bg_camp.jpg") !important;
+  background-size: 100%;
+  background-position: 0 -70px;
+  background-attachment: fixed; }
+
+.bg_vinotinto {
+  background-color: #762130; }
+
+.bg_trans {
+  background: rgba(64, 63, 63, 0.47) !important; }
+
+.block {
+  display: block; }
+
+.border_bottom {
+  border-top: none !important;
+  border-left: none !important;
+  border-right: none !important;
+  border-bottom: 1px solid; }
+
+.bootstrap-timepicker-widget.dropdown-menu.open {
+  z-index: 10000; }
+
+.border-bottom-active {
+  border-bottom: 2px solid #f1c40f; }
+
+#body_events td {
+  font-size: 13px;
+  padding: 1px 4px; }
+#body_events #name_team {
+  font-weight: bold; }
+
+#col-parley .toggle_parley {
+  display: none; }
+  #col-parley .toggle_parley .n_events {
+    display: none; }
+#col-parley .portlet.solid > .portlet-title {
+  margin-bottom: 0; }
+#col-parley .portlet > .portlet-title {
+  min-height: 20px; }
+#col-parley .portlet.solid > .portlet-title > .caption {
+  padding: 8px 0 2px; }
+#col-parley h4 {
+  margin: 0; }
+#col-parley hr, #col-parley p {
+  margin: 5px 0; }
+
+.content_consolidado table.dataTable td.sorting_1, .content_consolidado table.dataTable td.sorting_2, .content_consolidado table.dataTable td.sorting_3, .content_consolidado table.dataTable th.sorting_1, .content_consolidado table.dataTable th.sorting_2, .content_consolidado table.dataTable th.sorting_3 {
+  background: inherit !important;
+  font-weight: bold;
+  color: #d96d6d; }
+
+#content_canvas canvas {
+  background-color: #2F353B; }
+
+#content_parley {
+  position: relative; }
+  #content_parley .content_load {
+    display: none;
+    position: absolute;
+    height: 100%;
+    width: 100%;
+    background-color: rgba(43, 49, 17, 0.87);
+    top: 0;
+    left: 0;
+    z-index: 100;
+    color: #333; }
+    #content_parley .content_load .loading {
+      display: none;
+      font-size: 50px;
+      color: #fff;
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 100%;
+      text-align: center;
+      -webkit-transform: translateY(-50%);
+      -moz-transform: translateY(-50%);
+      -ms-transform: translateY(-50%);
+      -o-transform: translateY(-50%);
+      transform: translateY(-50%); }
+    #content_parley .content_load .portlet#portlet_success {
+      display: none;
+      position: absolute;
+      left: 50%;
+      width: 95%;
+      top: 50%;
+      -webkit-transform: translate(-50%, -50%);
+      -moz-transform: translate(-50%, -50%);
+      -ms-transform: translate(-50%, -50%);
+      -o-transform: translate(-50%, -50%);
+      transform: translate(-50%, -50%); }
+
+.content_popup {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 100%;
+  background-color: rgba(0, 0, 0, 0.82);
+  z-index: 10000;
+  color: #333; }
+  .content_popup h4 {
+    color: #333; }
+  .content_popup .popup {
+    position: relative;
+    z-index: 10;
+    width: 40%;
+    top: -50%;
+    left: 50%;
+    display: table;
+    -webkit-transform: translate(-50%, -50%);
+    -moz-transform: translate(-50%, -50%);
+    -ms-transform: translate(-50%, -50%);
+    -o-transform: translate(-50%, -50%);
+    transform: translate(-50%, -50%); }
+    .content_popup .popup #popup_contenido {
+      max-height: 520px;
+      overflow-y: auto; }
+      .content_popup .popup #popup_contenido hr {
+        margin: 5px 0; }
+    .content_popup .popup .ribbon-content {
+      margin: 0;
+      padding: 10px 20px;
+      border-bottom: 1px solid #afafaf;
+      clear: both; }
+
+#content_slider {
+  position: relative; }
+
+.cursor_select {
+  cursor: pointer; }
+
+.events_reload {
+  position: absolute;
+  display: none;
+  height: 100%;
+  width: 100%;
+  top: 0;
+  left: 0;
+  z-index: 90;
+  background-color: rgba(0, 0, 0, 0.8); }
+  .events_reload .loader {
+    position: fixed;
+    left: 50%;
+    width: 100%;
+    text-align: center;
+    font-size: 100px;
+    -webkit-transform: translateX(-50%);
+    -moz-transform: translateX(-50%);
+    -ms-transform: translateX(-50%);
+    -o-transform: translateX(-50%);
+    transform: translateX(-50%); }
+
+.label_team {
+  display: inline-block;
+  cursor: pointer; }
+  .label_team input[type="file"] {
+    width: 0.1px;
+    height: 0.1px;
+    opacity: 0;
+    overflow: hidden;
+    position: absolute;
+    z-index: -1; }
+
+.label_file {
+  display: inline-block;
+  cursor: pointer; }
+  .label_file input[type="file"] {
+    width: 0.1px;
+    height: 0.1px;
+    opacity: 0;
+    overflow: hidden;
+    position: absolute;
+    z-index: -1; }
+
+.relative {
+  position: relative; }
+
+.f_10 {
+  font-size: 10px !important;
+  padding: 0 4px; }
+
+h3.title_odd {
+  margin-top: 0; }
+
+.hr_parley {
+  margin-bottom: 5px; }
+
+hr.hr_table {
+  margin: 0 0 10px; }
+
+.user-login-5 .login-container > .login-content {
+  margin-top: 0%; }
+
+.login {
+  background: none !important;
+  overflow: hidden; }
+  .login .logo {
+    margin-top: 0; }
+  .login .content {
+    background-color: rgba(49, 49, 49, 0.72);
+    margin: 10px auto 10px; }
+    .login .content .form-actions {
+      border-bottom: none; }
+  .login .copyright {
+    color: #000000;
+    text-shadow: 1px 1px 9px #000; }
+  .login .content_slider {
+    position: fixed;
+    height: 100%;
+    width: 100%;
+    z-index: -10;
+    top: 0;
+    left: 0; }
+    .login .content_slider .slideContainer {
+      height: 100%;
+      white-space: nowrap; }
+      .login .content_slider .slideContainer .slider {
+        position: absolute;
+        margin: 0;
+        display: inline-block; }
+  .login #i_ball {
+    position: relative;
+    margin-bottom: 12px;
+    /*top: -200px;
+    right: -300px;*/ }
+  .login .login-content {
+    margin-top: 20%; }
+    .login .login-content .fa-spin {
+      animation-direction: reverse; }
+  .login .login-images {
+    box-shadow: 0px 0px 8px 4px;
+    height: 100%;
+    width: 100%;
+    display: block;
+    overflow: hidden; }
+    .login .login-images img {
+      position: relative;
+      width: 100%;
+      display: none; }
+    .login .login-images .active {
+      display: block !important; }
+  .login .mt-checkbox > span:after {
+    border: solid #eee;
+    border-width: 0 2px 2px 0; }
+  .login .progress_login {
+    position: fixed;
+    height: 5px;
+    top: 0;
+    width: 100%; }
+    .login .progress_login #status_login {
+      height: 5px;
+      background-color: #337ab7;
+      width: 0; }
+  .login #w_full {
+    position: relative;
+    right: -1000px;
+    margin-right: -11px; }
+  .login #w_play {
+    position: relative;
+    right: -1000px; }
+
+.opcion_estacion {
+  display: block;
+  clear: both;
+  font-weight: 300;
+  line-height: 20px;
+  white-space: normal;
+  font-size: 13px;
+  padding: 10px 15px;
+  text-shadow: none;
+  border-bottom: 1px solid #EFF2F6 !important; }
+
+.m_5 {
+  margin: 5px; }
+
+.m_t_10 {
+  margin-top: 10px; }
+
+.m_t_20 {
+  margin-top: 20px; }
+
+.m_b_20 {
+  margin-bottom: 20px; }
+
+.m_b_25 {
+  margin-bottom: 25px; }
+
+.name_pais {
+  color: #F1C40F;
+  font-weight: bold; }
+
+a.option_menu_user {
+  font-size: 19px; }
+
+.p_5 {
+  padding: 5px; }
+
+.p_10 {
+  padding: 10px; }
+
+.p_t_20 {
+  padding-top: 20px !important; }
+
+.page-header .page-header-top {
+  background-color: #fff;
+  box-shadow: 1px 1px 3px 2px #b1a7a7;
+  background-image: url(https://fullplay.com.co/assets/images/bg_menu_top.png);
+  background-repeat: no-repeat;
+  background-position: -15px -92px; }
+.page-header .page-header-top.fixed {
+  box-shadow: 1px 1px 3px 2px #b1a7a7;
+  background-image: url(https://fullplay.com.co/assets/images/bg_menu_top.png) !important;
+  background-repeat: no-repeat !important;
+  background-position: -15px -92px !important; }
+
+.page-header {
+  height: auto; }
+  .page-header .page-header-top .page-logo .logo-default {
+    margin: 0;
+    margin-bottom: 5px;
+    height: 70px; }
+
+.page-header.navbar .page-logo .logo-default {
+  margin: 8px 0 0; }
+
+.page-logo {
+  font-family: 'Nothing You Could Do', cursive;
+  font-size: 30px;
+  font-weight: 900; }
+  .page-logo a {
+    line-height: 75px;
+    text-decoration: none;
+    color: #666;
+    text-shadow: 1px 1px 4px #333; }
+
+#page_header_menu {
+  display: none; }
+
+.page-wrapper .page-wrapper-middle {
+  background: none !important;
+  width: 100%;
+  display: table-cell;
+  height: 100%; }
+
+.page-wrapper-middle {
+  background: none !important; }
+
+.parley_fixed {
+  position: fixed !important;
+  top: 10px; }
+
+.portlet.solid.grey-cascade .portlet-title {
+  border: 0;
+  color: #F3C200; }
+
+.preloader {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1000;
+  background: #0072e6;
+  background: -moz-radial-gradient(center, ellipse cover, #0072e6 0%, #0072e6 8%, #0072e6 14%, #383838 100%);
+  background: -webkit-gradient(radial, center center, 0px, center center, 100%, color-stop(0%, #0072e6), color-stop(8%, #0072e6), color-stop(14%, #0072e6), color-stop(100%, #383838));
+  background: -webkit-radial-gradient(center, ellipse cover, #0072e6 0%, #0072e6 8%, #0072e6 14%, #383838 100%);
+  background: -o-radial-gradient(center, ellipse cover, #0072e6 0%, #0072e6 8%, #0072e6 14%, #383838 100%);
+  background: -ms-radial-gradient(center, ellipse cover, #0072e6 0%, #0072e6 8%, #0072e6 14%, #383838 100%);
+  background: radial-gradient(ellipse at center, #0072e6 0%, #0072e6 8%, #0072e6 14%, #383838 100%);
+  filter: progid:DXImageTransform.Microsoft.gradient( startColorstr='#0072e6', endColorstr='#383838', GradientType=1 );
+  /*background-image: url(https://www.fullplay.com.co/assets/images/bg_blue.png);
+  background-attachment: fixed;
+  background-size: 100%;*/ }
+  .preloader .loading {
+    position: relative;
+    top: 50%;
+    display: block;
+    text-align: center;
+    font-size: 50px;
+    color: #fff; }
+
+#prev_imagenes_slider .content_img {
+  position: relative; }
+  #prev_imagenes_slider .content_img .over {
+    position: absolute;
+    display: none;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+    background-color: rgba(10, 10, 10, 0.6);
+    color: white;
+    text-align: center; }
+    #prev_imagenes_slider .content_img .over .btn {
+      padding: 0;
+      background: none;
+      border: none;
+      font-size: 32px;
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%); }
+      #prev_imagenes_slider .content_img .over .btn:hover {
+        border: none;
+        background: none; }
+    #prev_imagenes_slider .content_img .over #complete {
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      position: absolute;
+      font-size: 32px;
+      text-align: center; }
+    #prev_imagenes_slider .content_img .over .progress {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 7px;
+      margin: 0; }
+#prev_imagenes_slider img {
+  width: 100%; }
+
+.overflow_hidden {
+  overflow: hidden; }
+
+.over_content {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  top: 0;
+  left: 0;
+  z-index: 10; }
+
+#result_parley .form-group {
+  margin-bottom: 0; }
+  #result_parley .form-group .form-control {
+    background: #343b44;
+    border-color: #343b44;
+    color: #fff;
+    font-size: 18px;
+    padding: 0 14px;
+    height: 40px; }
+  #result_parley .form-group .input-group {
+    height: 40px; }
+    #result_parley .form-group .input-group .input-group-btn .btn {
+      height: 40px; }
+      #result_parley .form-group .input-group .input-group-btn .btn i {
+        margin: 5px;
+        font-size: 18px;
+        line-height: 1; }
+
+#table_info_apuestas_popup {
+  font-size: 12px; }
+  #table_info_apuestas_popup td {
+    white-space: nowrap; }
+
+.m_0 {
+  margin: 0; }
+
+.p_0 {
+  padding: 0; }
+
+#table_parley {
+  height: 150px;
+  overflow: auto; }
+
+#content_table_parley {
+  max-height: 220px;
+  overflow-y: auto; }
+
+#list_report .mt-list-item {
+  padding: 0px 15px !important; }
+
+.mt-element-list .list-todo.mt-list-head {
+  overflow: hidden; }
+  .mt-element-list .list-todo.mt-list-head .list-count {
+    padding: 31px; }
+
+.table-bordered, .table-bordered > tbody > tr > td, .table-bordered > tbody > tr > th, .table-bordered > tfoot > tr > td, .table-bordered > tfoot > tr > th, .table-bordered > thead > tr > td, .table-bordered > thead > tr > th {
+  border: 1px solid #2f5780; }
+
+table#table_jugar, table#table_parley {
+  border: 1px solid #41444a;
+  font-size: 10px; }
+  table#table_jugar .cabecera, table#table_parley .cabecera {
+    background-color: #424242;
+    font-family: Verdana;
+    font-weight: bold; }
+    table#table_jugar .cabecera th, table#table_parley .cabecera th {
+      font-size: 10px;
+      vertical-align: middle;
+      border-bottom: none; }
+    table#table_jugar .cabecera td, table#table_jugar .cabecera th, table#table_parley .cabecera td, table#table_parley .cabecera th {
+      background: #424242;
+      /* Fondo */
+      border-radius: 6px;
+      /* Bordes redondos */
+      color: #fff;
+      box-shadow: inset 0px 0px 1px rgba(255, 255, 255, 0.7), inset -2px -2px 3px rgba(0, 0, 0, 0.1), 2px 2px 10px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      /* Alineaci├│n del texto */ }
+  table#table_jugar tbody td, table#table_parley tbody td {
+    background: none;
+    /* Fondo */
+    color: white;
+    border-radius: 6px;
+    /* Bordes redondos */
+    box-shadow: inset 0px 0px 1px rgba(45, 43, 43, 0.7), inset -2px -2px 3px rgba(66, 60, 60, 0.1), 2px 2px 10px rgba(4, 4, 4, 0.1);
+    text-align: center; }
+  table#table_jugar tbody tr#more_odds td, table#table_parley tbody tr#more_odds td {
+    background-color: #424242;
+    color: #fff; }
+    table#table_jugar tbody tr#more_odds td .row, table#table_parley tbody tr#more_odds td .row {
+      margin: 0; }
+  table#table_jugar tbody tr td, table#table_parley tbody tr td {
+    vertical-align: middle;
+    padding: 2px 2px;
+    font-size: 12px;
+    text-align: center;
+    font-weight: bold;
+    border: 1px solid #1f4c86; }
+    table#table_jugar tbody tr td .btn, table#table_parley tbody tr td .btn {
+      font-size: 12px;
+      font-weight: bold;
+      margin: 0;
+      border-radius: 4px !important; }
+  table#table_jugar tbody tr .name_team, table#table_parley tbody tr .name_team {
+    font-size: 12px; }
+  table#table_jugar tbody tr .name_country, table#table_parley tbody tr .name_country {
+    text-align: left;
+    padding-left: 10px; }
+    table#table_jugar tbody tr .name_country h4, table#table_parley tbody tr .name_country h4 {
+      margin-top: 5px;
+      margin-bottom: 5px; }
+    table#table_jugar tbody tr .name_country h3, table#table_parley tbody tr .name_country h3 {
+      margin: 5px;
+      margin-top: 10px; }
+  table#table_jugar tbody #content_odds, table#table_parley tbody #content_odds {
+    display: none; }
+
+@media (min-width: 992px) {
+  .container-fluid {
+    padding-left: 30px;
+    padding-right: 30px; } }
+@media (max-width: 768px) {
+  .content_popup .popup #popup_contenido {
+    width: 300px;
+    max-height: 500px;
+    overflow: auto; }
+
+  .bg_trans {
+    background-color: #403f3f !important; }
+
+  #col-parley {
+    position: absolute;
+    z-index: 1000;
+    left: 0;
+    top: 50%;
+    height: 60px;
+    width: 60px;
+    padding: 0; }
+    #col-parley .toggle_parley {
+      display: block;
+      position: fixed;
+      z-index: 1000;
+      width: 60px;
+      height: 60px;
+      top: 50%;
+      left: 0;
+      background: none;
+      padding-top: 19px;
+      padding-left: 4px;
+      background-color: rgba(239, 237, 214, 0.88); }
+      #col-parley .toggle_parley .n_events {
+        display: block;
+        font-family: "Open Sans",sans-serif;
+        position: absolute;
+        top: 0px;
+        right: 5px;
+        font-weight: 300;
+        padding: 3px 6px; }
+    #col-parley #content_parley {
+      display: none;
+      position: fixed;
+      z-index: -10;
+      bottom: 20px;
+      top: 20px;
+      left: 50%;
+      width: 90%;
+      transform: translate(-50%, 0%); }
+      #col-parley #content_parley .parley_fixed {
+        position: relative !important; }
+
+  .page-header .page-header-menu {
+    padding: 20px 0 20px; }
+
+  .top-menu {
+    display: none !important; }
+
+  .admin_event .table-responsive {
+    zoom: 1 !important; }
+
+  .table-responsive {
+    zoom: 0.1; } }
+@media (max-width: 360px) {
+  .bg_trans {
+    background-color: #403f3f !important; }
+
+  .page-header .page-header-top .page-logo .logo-default {
+    height: 60px !important; }
+
+  .content_popup .popup #popup_contenido {
+    width: 300px;
+    max-height: 320px;
+    overflow: auto; } }
+@media print {
+  * {
+    background: none !important;
+    background-image: none; }
+
+  .no_print, .no_print * {
+    display: none !important;
+    background-image: none;
+    visibility: hidden; }
+
+  @page {
+    size: auto;
+    margin: 0.6cm;
+    background: none !important;
+    background-image: none; }
+  .bg_camp {
+    background: none !important;
+    background-image: none; }
+
+  html, body {
+    width: 76mm;
+    height: auto;
+    background-image: none;
+    background: none !important; }
+
+  .print_tiquet {
+    display: block;
+    margin-bottom: 0 !important;
+    background: none !important; }
+    .print_tiquet h1 {
+      margin: 0;
+      padding: 0;
+      background: none !important; }
+    .print_tiquet h5 {
+      padding: 7px;
+      border: 2px solid;
+      border-radius: 5px;
+      font-size: 10px;
+      margin-bottom: 0;
+      line-height: 11px; }
+    .print_tiquet table {
+      margin-bottom: 0 !important; }
+    .print_tiquet .table-bordered, .print_tiquet .table-bordered > tbody > tr > td, .print_tiquet .table-bordered > tbody > tr > th, .print_tiquet .table-bordered > tfoot > tr > td, .print_tiquet .table-bordered > tfoot > tr > th, .print_tiquet .table-bordered > thead > tr > td, .print_tiquet .table-bordered > thead > tr > th {
+      border: 1px solid #333 !important; }
+    .print_tiquet .table > tbody > tr > td, .print_tiquet .table > tbody > tr > th, .print_tiquet .table > tfoot > tr > td, .print_tiquet .table > tfoot > tr > th, .print_tiquet .table > thead > tr > td, .print_tiquet .table > thead > tr > th {
+      font-size: 12px;
+      padding: 1px;
+      line-height: 1.42857;
+      vertical-align: middle;
+      border-top: 1px solid #e7ecf1; }
+    .print_tiquet .bold {
+      font-weight: bold; } }
+
+/*# sourceMappingURL=custom.css.map */

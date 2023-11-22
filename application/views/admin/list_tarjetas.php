@@ -28,6 +28,7 @@
 				<th class="text-center bg-blue-ebonyclay bg-font-blue-ebonyclay" style="min-width:110px">Abono</th>
 				<th class="text-center bg-blue-ebonyclay bg-font-blue-ebonyclay" style="min-width:80px">Saldo</th>
 				<th class="text-center bg-blue-ebonyclay bg-font-blue-ebonyclay">Ultimo</th>
+				<th class="text-center bg-blue-ebonyclay bg-font-blue-ebonyclay"> <i class="fa fa-marker"></i> </th>
 			</tr>
 		</thead>
 		<tbody id="body_list">
@@ -107,6 +108,13 @@
 					<td class="text-center" id="td_abono" data-last-payment="<? echo $val; ?>" data-max="<? echo $c->saldo_pendiente; ?>"><span id="add_abono"><? echo $val; ?></span></td>
 					<td class="text-center" id="saldo" data-val="<? echo $c->saldo_pendiente; ?>"><? echo $c->saldo_pendiente; ?></td>
 					<td class="text-center"><? echo $c->last_pay=='0000-00-00 00:00:00' ? '00/00/00 00:00' : date('y/m/d H:i',strtotime($c->last_pay)); ?></td>
+					<td class="text-center" id="cardPosition"> 
+						<?php if($c->lat != null): ?>
+							<button type="button" id="btnInfoCard" data-lat="<?echo $c->lat ?>" data-lng="<?echo $c->lng ?>" class="btn btn-info btn-xs"> <i class="fa fa-map-marker"></i> 
+							<?php else: ?>
+								<button type="button" class="disabled btn btn-info btn-xs"> <i class="fa fa-map-marker"></i> 
+						<?php endif ?>
+					</button> </td>
 				</tr>
 			<?php endif ?>
 			<?php endforeach ?>
@@ -124,6 +132,7 @@
 		</tfoot>
 	</table>
 </div>
+<? include __DIR__.'/modals/card_position_modal.php' ?>
 <section class="hide" id="content_tr">
 	
 </section>

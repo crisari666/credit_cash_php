@@ -34,6 +34,7 @@ $n_cuotas = $card->n_cuotas;
 					<li class="list-group-item hidden-sm" id="edit" data-val="direccion"> <b>Direccion: </b> <span id="val"><? echo $card->direccion ?></span></li>
 					<li class="list-group-item hidden-sm" id="edit" data-val="tel"> <b>Telefono: </b> <a href="tel:<? echo $card->tel ?>"> <span id="val"><? echo $card->tel ?></span></a></li>
 					<li class="list-group-item hidden-xs hidden-sm" id="edit" data-val="ocupacion"> <b>Ocupacion: </b> <span id="val"><? echo $card->ocupacion ?></span></li>
+					<li class="list-group-item" id="userPos" data-val="latLng"> <b>Ubicacion: </b>  <button id="showModalCardPosition" class="btn btn-info btn-xs" data-lat="<?echo $card->lat?>" data-lng="<?echo $card->lng?>" ><i class="fa fa-map-marker"></i></button> </li>
 					<li class="list-group-item"> <b>Prestamo: </b> <? echo $card->prestamo; ?> <i class="fa fa-angle-double-right"></i><br>  <b>Total:</b> <? echo $card->total ?></li>
 				</ul>
 			</div>
@@ -113,6 +114,8 @@ $n_cuotas = $card->n_cuotas;
 	</div>
 <?php endif ?>
 </div>
+<? include __DIR__.'/modals/update_card_position_modal.php' ?>
+<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyB42KE_SyTx0mvEWe1Z4EU9ramLWn4JBF4&v=weekly" defer></script>
 <script type="text/javascript">var id_card = '<? echo $this->uri->segment(3); ?>';</script>
 <script src="<? echo base_url(); ?>assets/global/plugins/bootstrap-datepicker/js/bootstrap-datepicker.min.js" type="text/javascript"></script>
 <link href="<? echo base_url(); ?>assets/global/plugins/bootstrap-timepicker/css/bootstrap-timepicker.min.css" rel="stylesheet" type="text/css" />

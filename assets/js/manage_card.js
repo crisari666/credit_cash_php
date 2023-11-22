@@ -9,6 +9,8 @@ $(document).ready(function(){
 	edit_fecha();
 	over_card();
 	remove_pago();
+	openMap();
+	saveCardPos();
 	if(level_user=='admin'){
 		over_edit();
 		save_date();
@@ -133,6 +135,81 @@ $(document).ready(function(){
 			}
 		});
 	}
+	function openMap(){
+		$('#showModalCardPosition').on('click',function(){
+			const lat = $(this).attr('data-lat');
+			const lng = $(this).attr('data-lng');
+			console.log({lat, lng});
+			setInfoCardPos({lat, lng})
+			$('#modalUpdateCardPos').modal('show');
+			const position = { 
+				lng: Number(lng == '' ? 77.97525704328993: lng), 
+				lat: Number(lat == '' ?  8.373216083312958: lat)};
+			const map = new google.maps.Map(document.getElementById("map"), {
+				zoom: 15,
+				center: position,
+			});
+			const marker =  new google.maps.Marker({
+				position: position,
+				map,
+				title: "Hello World!",
+			});
+
+			map.addListener('click',(el) => {
+				const pos = el.latLng;
+				const lat = pos.lat();
+				const lng = pos.lng();
+				setInfoCardPos({lat, lng})
+				marker.setPosition({lat, lng})
+				$('#btnUpdateCardPos').removeClass('disabled');
+			})
+		})	
+	}
+
+	const setInfoCardPos = ({lat, lng}) => {
+		$('#cardLat').text(lat)
+		$('#cardLng').text(lng)
+		$('#latInputCard').val(lat)
+		$('#lngInputCard').val(lng)
+	}
+
+	const saveCardPos = async () => {
+		$('#btnUpdateCardPos').on('click',  async function() {
+			const lat = $('input#latInputCard').val()
+			const lng = $('input#lngInputCard').val()
+			$('#showModalCardPosition').attr('data-lat',lat)
+			$('#showModalCardPosition').attr('data-lng',lng)
+			$(this).addClass('disabled');
+			$(this).html('Guardando <i class="fa fa-spinner fa-spin"></i>')
+			console.log({lat, lng});
+			await saveUserPositionRequest({column: 'lat', val: lat})
+			await saveUserPositionRequest({column: 'lng', val: lng})
+			$('#modalUpdateCardPos').modal('hide');
+			$(this).removeClass('disabled').html('ACTUALIZAR POSICION');
+		})
+	}
+	
+const saveUserPositionRequest = async ({column, val}) => {
+	var datos = {val, column, id_card};
+	$.ajax({
+		url: base_url+'ajax/edit_input_card',
+		type: 'POST',
+		dataType: 'json',
+		data: datos,
+		beforeSend: function(){
+	
+		},
+		success: function(r){
+			return true;
+		},
+		error: function(xhr, status, error){
+				console.log(xhr.responseText);
+		},
+	});
+}
+
+
+
 	
 
 

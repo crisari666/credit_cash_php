@@ -7,6 +7,7 @@ $(document).ready(function(){
 	//autocomplete_name();
 	//change_diario();
 	add_target();
+	getUserPosition();
 	porcent = $('#porcentaje');
 });
 	function add_target(){
@@ -25,7 +26,9 @@ $(document).ready(function(){
 				total: $('#total_pago').val(),
 				diario: $('#diario').val(),
 				n_cuotas: $('#n_cuotas').val(),
-				id_ventor: $('#id_ventor').val()
+				id_ventor: $('#id_ventor').val(),
+				lat: $('#latInput').val(),
+				lng: $('#lngInput').val(),
 			};
 			$.ajax({
 				url: base_url+'ajax/crear_tarjeta',
@@ -81,6 +84,52 @@ $(document).ready(function(){
 		return parseFloat($(porcent).val())/100;
 	}
 
+	let map;
 
+async function initMap({lat=8.081246, lng=-77.794209 }) {
+  const position = { lng, lat  };
 
+  const map = new google.maps.Map(document.getElementById("map"), {
+    zoom: 12,
+    center: position,
+  });
 
+  const marker = new google.maps.Marker({
+    position: position,
+    map,
+    title: "Hello World!",
+  });
+
+	map.addListener('click',(el) => {
+		const pos = el.latLng;
+		const lat = pos.lat();
+		const lng = pos.lng();
+		setInfoPosUser({lat, lng})
+		marker.setPosition({lat, lng})
+		$('#btnSetMapModal').removeClass('disabled');
+	})
+}
+
+async function getUserPosition(){
+	if(navigator.geolocation){
+		const {geolocation} = navigator
+		console.log({geolocation});
+		geolocation.getCurrentPosition((position) => {
+			const {latitude, longitude} = position.coords;
+			setInfoPosUser({lat: latitude, lng: longitude})
+			console.log({position, latitude, longitude});
+			$('#btnSetMapModal').remove
+			initMap({lat: latitude, lng: longitude})
+		})
+	}else{
+		initMap()
+		alert('Debes dar permision de posicion')
+	}
+}
+
+const setInfoPosUser = ({lat, lng}) => {
+	$('#userLat').text(lat)
+	$('#userLng').text(lng)
+	$('#latInput').val(lat)
+	$('#lngInput').val(lng)
+}

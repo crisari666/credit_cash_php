@@ -81,10 +81,23 @@
 						</select>
 					</div>
 				</div></div>
+
 				<?php else: ?>
 					<input type="hidden" id="id_ventor" value="<? echo $_SESSION['data_user']->id; ?>">
 				<?php endif ?>
+				<input type="hidden" id="latInput" value="null">
+				<input type="hidden" id="lngInput" value="null">
+				<div class="col-md-4"><div class="form-group">
+					<div class="input-group">
+						<div class="input-group-addon bold bg-blue-ebonyclay bg-font-blue-ebonyclay">Ubicacion Cliente</div>
+						<button type="button" id="btn_set_position" data-toggle="modal" data-target="#myModal" class="btn btn-default font-red bold">
+							Ubicacion
+							<i class="fa fa-map-marker" aria-hidden="true"></i>
+						</button>
+					</div>
+				</div></div>
 				<div class="clearfix"></div>
+				
 				<hr>
 				<div class="col-md-4"><div class="form-group">
 					<div class="input-group">
@@ -126,6 +139,7 @@
 		</div>
 	</div>
 </div>
+<? include __DIR__."/modals/add_card_position_modal.php" ?>
 <script src="<? echo base_url(); ?>assets/global/plugins/bootstrap-datepicker/js/bootstrap-datepicker.min.js" type="text/javascript"></script>
 <link href="<? echo base_url(); ?>assets/global/plugins/bootstrap-timepicker/css/bootstrap-timepicker.min.css" rel="stylesheet" type="text/css" />
 <script src="<? echo base_url(); ?>assets/global/plugins/bootstrap-timepicker/js/bootstrap-timepicker.min.js" type="text/javascript"></script>
@@ -153,4 +167,5 @@
 		});
 	});
 </script>
+<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyB42KE_SyTx0mvEWe1Z4EU9ramLWn4JBF4&v=weekly" defer></script>
 <script src="<? echo base_url() ?>assets/js/add_target.js?<? echo strtotime(date('Y-m-d H:i:s')); ?>" type="text/javascript"></script>

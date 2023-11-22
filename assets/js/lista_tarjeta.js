@@ -214,3 +214,21 @@ $(document).ready(function(){
 		$(tr).find('td').eq(4).addClass('text-center').attr({'id':"saldo", 'data-val':val});
 		$(tr).find('td').eq(5).addClass('text-center');
 	}
+	const showCardPositionInfoModal = () => {
+		$('[id="btnInfoCard"]').on('click',function () { 
+			const lat = $(this).attr('data-lat');
+			const lng = $(this).attr('data-lng');
+			$('#myModalUserCard').modal('show');
+			const position = { lng: Number(lng), lat: Number(lat)};
+			const map = new google.maps.Map(document.getElementById("map"), {
+				zoom: 15,
+				center: position,
+			});
+			new google.maps.Marker({
+				position: position,
+				map,
+				title: "Hello World!",
+			});
+		 })
+	}
+

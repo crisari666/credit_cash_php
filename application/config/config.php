@@ -24,6 +24,8 @@ date_default_timezone_set('America/Bogota');
 | a PHP script and you can easily do that on your own.
 |
 */
+$base  = "https://".$_SERVER['HTTP_HOST'];
+$base .= str_replace(basename($_SERVER['SCRIPT_NAME']),"",$_SERVER['SCRIPT_NAME']);
 $config['base_url'] = 'https://creditcash.gracia-devs.com/';
 
 /*

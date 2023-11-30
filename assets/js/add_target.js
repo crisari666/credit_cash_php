@@ -30,6 +30,7 @@ $(document).ready(function(){
 				lat: $('#latInput').val(),
 				lng: $('#lngInput').val(),
 			};
+			console.log({datos});
 			$.ajax({
 				url: base_url+'ajax/crear_tarjeta',
 				type: 'POST',
@@ -40,14 +41,15 @@ $(document).ready(function(){
 			
 				},
 				success: function(r){
-					if(r == '1'){
+					console.log(r);
+					console.log();
+					if(r == '1' || (r.response != undefined && r.response == '1')){
 						if(level == 'admin'){
 							window.location = base_url+level+'/list_ventors';
 						}else {
 							window.location = base_url+level+'/';
 						}
 						//$('#name,#direccion,#tel,#ocupacion,#prestamo,#total_pago,#diario,#n_cuotas,#cuotas_restantes,#saldo_pendiente').val('');
-				    	console.log(r);
 					}
 				},
 				error: function(xhr, status, error){

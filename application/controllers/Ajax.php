@@ -199,9 +199,11 @@ class Ajax extends CI_Controller {
 			$diario = $_POST['diario'];
 			$n_cuotas = $_POST['n_cuotas'];
 			$id_ventor = $_POST['id_ventor'];
+			$lat = $_POST['lat'];
+			$lng = $_POST['lng'];
 			$this->db->query('INSERT INTO cards 
-				(date,nombre,direccion,ocupacion,tel,prestamo,total,pago_diario,n_cuotas,saldo_pendiente,cuotas_restantes,id_ventor) VALUES 
-				("'.$fecha.'","'.$name.'","'.$direccion.'","'.$ocupacion.'","'.$tel.'","'.$prestamo.'","'.$total.'","'.$diario.'","'.$n_cuotas.'","'.$total.'","'.$n_cuotas.'","'.$id_ventor.'");
+				(date,nombre,direccion,ocupacion,tel,prestamo,total,pago_diario,n_cuotas,saldo_pendiente,cuotas_restantes,id_ventor,lat,lng) VALUES 
+				("'.$fecha.'","'.$name.'","'.$direccion.'","'.$ocupacion.'","'.$tel.'","'.$prestamo.'","'.$total.'","'.$diario.'","'.$n_cuotas.'","'.$total.'","'.$n_cuotas.'","'.$id_ventor.'","'.$lat.'","'.$lng.'");
 			');
 			$id = $this->db->insert_id();
 			$array = array(

@@ -1,0 +1,82 @@
+<?php
+require APPPATH . 'libraries/REST_Controller.php';
+
+class Cuadre extends REST_Controller {
+  public function __construct() {
+    parent::__construct();
+    $this->load->model('Main_model');
+  }
+
+  public function checkAvailableMovements_post(){
+    $idVentor =  $this->input->post('id_ventor');
+		$hoy = date('Y-m-d 00:00:00');
+		$cuadre = $this->db->query('SELECT * FROM cuadre WHERE id_user="'.$idVentor.'" AND date>="'.$hoy.'"')->result();
+    $response = array('available' => 0);
+    if(count($cuadre) > 0 && $cuadre[0]-> status == '1'){
+      $response['available'] = 1;
+    }
+    $this->response($response, REST_Controller::HTTP_OK);
+  }
+  
+  public function index_post(){
+    $this->response(['Index Post.'], REST_Controller::HTTP_OK);
+  }
+
+  public function updateUnpaidCardsp_post(){
+
+    $response = array();
+    $nDay = date('N');
+    
+    $now = date('Y-m-d H:i:s');
+    $now_split = explode(' ', $now);
+    $today = $now_split[0];
+
+    $limitDate = date('Y-m-d 00:00:00');
+
+    $idVentor = $this->input->post('id_ventor');
+
+    //If not sunday
+    if($nDay != 7){
+
+      $pendingCards = $this->db->query("SELECT id, saldo_pendiente, last_pay FROM cards WHERE saldo_pendiente > '0' AND id_ventor='".$idVentor."' AND last_pay<'".$limitDate."'")->result();
+
+      foreach ($pendingCards as $key => $card) {
+        $idCard = $card->id;
+        $canCreate = false;
+        $lastUnpaid = $this->db->query('SELECT id_card, date FROM unpaids WHERE id_card="'.$idCard.'" ORDER BY created_date DESC LIMIT 1')->result();
+
+        if(count($lastUnpaid) == 0){
+          $canCreate = true;
+        }
+
+        if(count($lastUnpaid) == 1){
+          $created_date = $lastUnpaid[0]->date;
+          $dSplitted = explode(' ', $created_date);
+          $dateC = $dSplitted[0];
+
+          if($dateC != $today){
+            $canCreate = true;
+          }
+        }
+        
+        if($canCreate){
+          $this->db->query("INSERT INTO unpaids (id_card, date) VALUES ('".$idCard."','".date('Y-m-d H:i:s')."')");
+        }
+
+        $nDelayedPays = $this->db->query('SELECT count(id) as n FROM unpaids WHERE id_card="'.$idCard.'"')->result()[0]->n;
+
+        $this->db->query('UPDATE cards SET delayed_payments="'.$nDelayedPays.'" WHERE id="'.$idCard.'"');
+      }
+
+      $pendingCards = $this->db->query("SELECT id, saldo_pendiente, last_pay, delayed_payments FROM cards WHERE saldo_pendiente > '0' AND id_ventor='".$idVentor."' AND last_pay<'".$limitDate."'")->result();
+
+      $response = array(
+        'error' => null,
+        'result' => $pendingCards,
+      );
+      
+      $this->response($response, REST_Controller::HTTP_OK);
+    }
+  }
+}
+?>

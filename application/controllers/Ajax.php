@@ -284,7 +284,7 @@ class Ajax extends CI_Controller {
 	}
 	public function prestamos_ventor(){
 		$f = $_POST['fecha'];
-		$f1 = $f.' 00:00:00';
+		$f1 = $f.' 00:00:0a0';
 		$f2 = $f.' 23:59:59';
 		$id_user = $_POST['id_user'];
 		$sql  = $this->db->query('SELECT * FROM cards WHERE (date BETWEEN "'.$f1.'" AND "'.$f2.'") AND  id_ventor="'.$id_user.'"');

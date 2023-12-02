@@ -96,6 +96,7 @@ $(document).ready(function(){
 						$(td).attr('data-last-payment',Number(r['last_pay']).toFixed(2));
 						$(td_saldo).text(Number(r['saldo_pendiente']).toFixed(2));
 						total_pagos();
+						clearUnpaid(id_card)
 						//location.reload();
 						//console.log(r);
 					},
@@ -230,5 +231,21 @@ $(document).ready(function(){
 				title: "Hello World!",
 			});
 		 })
+	}
+
+	const clearUnpaid = (idCard) => {
+		const data = {idCard}
+		$.ajax({
+			url: base_url+'api/cards/clearUnpaidForCard',
+			type: 'POST',
+			dataType: 'json',
+			data,
+			success: function(r) {
+				console.log('Response ajax',r)
+			},
+			error: function(xhr, status, msg) {
+				console.log('Error',xhr.responseText)
+			}
+		});
 	}
 

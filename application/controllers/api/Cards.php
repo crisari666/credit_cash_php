@@ -16,25 +16,22 @@ class Cards extends REST_Controller {
     $now = date('Y-m-d H:i:s');
     $card = $this->db->query('SELECT id,pago_diario FROM cards WHERE id="'.$idCard.'"')->result();
     $date = date('Y-m-d 00:00:00');
-    $lastPayment = $this->db->query('SELECT * FROM casillas WHERe id_card="'.$idCard.'" AND date > "'.$date.'" ORDER BY id DESC LIMIT 1 ')->result();
+    $lastPayments = $this->db->query('SELECT * FROM casillas WHERe id_card="'.$idCard.'" AND date > "'.$date.'" ORDER BY id DESC')->result();
     $unpaids = null;
-    $nReachedPayments = null;
     $dailyPayment = null;
     $reachedValue = null;
     $module = null;
     $valuePayedAtCard = null;
-    if(count($lastPayment) == 1 && count($card) == 1){
+    if(count($lastPayments) > 0 && count($card) == 1){
       $card = $card[0];
-      $lastPayment = $lastPayment[0];
+      $lastPayment = $lastPayments[0];
       $lastPaymentId = $lastPayment->id;
       $hasPayedSync = $this->db->query("SELECT COUNT(id) hasPayed FROM unpaids WHERE paymentId='".$lastPaymentId."'")->result()[0]-> hasPayed > 0;
       $lastPaymentValue = $lastPayment->val;
       $dailyPayment = $card->pago_diario;
 
-      if($lastPaymentValue > $dailyPayment && !$hasPayedSync) {
-        $reachedValue = $lastPaymentValue - $dailyPayment;
-
-        $nReachedPayments = floor($reachedValue/$dailyPayment);
+      if(!$hasPayedSync) {
+        $reachedValue = count($lastPayments) == 1 ? $lastPaymentValue - $dailyPayment : $lastPaymentValue;
         $unpaids = $this->db->query('SELECT * FROM unpaids WHERE id_card="'.$idCard.'" AND payed="0" ORDER BY id ASC ')->result();
 
         foreach ($unpaids as $key => $unpaid) {
@@ -61,7 +58,6 @@ class Cards extends REST_Controller {
       'card' => $card,
       'unpaids' => $unpaids,
       '$lastPayment' => $lastPayment,
-      '$nReachedPayments' => $nReachedPayments,
       '$dailyPayment' => $dailyPayment,
       '$reachedValue' => $reachedValue,
       '$valuePayedAtCard' => $valuePayedAtCard,

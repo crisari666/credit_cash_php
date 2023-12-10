@@ -34,7 +34,6 @@ class Cuadre extends REST_Controller {
     $limitDate = date('Y-m-d 00:00:00');
 
     $idVentor = $this->input->post('id_ventor');
-
     //If not sunday
     if($nDay != 7){
 
@@ -78,7 +77,14 @@ class Cuadre extends REST_Controller {
       );
       
       $this->response($response, REST_Controller::HTTP_OK);
+      return;
     }
+    $response = array(
+      'error' => null,
+      'result' => true,
+      'nDay' => $nDay
+    );
+    $this->response($response, REST_Controller::HTTP_OK);
   }
 
   

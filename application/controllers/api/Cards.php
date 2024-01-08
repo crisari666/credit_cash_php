@@ -64,6 +64,15 @@ class Cards extends REST_Controller {
       '$module' => $module,
       '$totalUnpaids' => $totalUnpaids,
     ), REST_Controller::HTTP_OK);
+    
+  }
+  
+  public function getUnpaidsForClient_post() {
+    $idCard = $_POST['id_card'];
+    $unpaids = $this->db->query('SELECT * FROM unpaids WHERE id_card="'.$idCard.'" AND payed="0" ORDER BY id ASC ')->result();
+    $this->response(array(
+      'unpaids' => $unpaids,
+    ), REST_Controller::HTTP_OK);
 
   }
 }

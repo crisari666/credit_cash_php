@@ -171,22 +171,53 @@ const saveCardPos = async () => {
 }
 
 const saveUserPositionRequest = async ({column, val}) => {
-var datos = {val, column, id_card};
-$.ajax({
-	url: base_url+'ajax/edit_input_card',
-	type: 'POST',
-	dataType: 'json',
-	data: datos,
-	beforeSend: function(){
+	var datos = {val, column, id_card};
+	$.ajax({
+		url: base_url+'ajax/edit_input_card',
+		type: 'POST',
+		dataType: 'json',
+		data: datos,
+		beforeSend: function(){
 
-	},
-	success: function(r){
-		return true;
-	},
-	error: function(xhr, status, error){
-			console.log(xhr.responseText);
-	},
-});
+		},
+		success: function(r){
+			return true;
+		},
+		error: function(xhr, status, error){
+				console.log(xhr.responseText);
+		},
+	});
+}
+
+const getUnpaidRequest = async() => {
+	var datos = {id_card};
+	$.ajax({
+		url: base_url+'api/cards/getUnpaidsForClient',
+		type: 'POST',
+		dataType: 'json',
+		data: datos,
+		beforeSend: function(){
+
+		},
+		success: function(r){
+			if(r.unpaids !== undefined){
+				const {unpaids = []} = r
+				for(const unpaid of unpaids){
+					const div = `
+					<div class="col-md-3 col-xs-3 casilla_tarjeta" data-id="<? echo $v->id; ?>" data-fecha="<? echo $fecha[0]; ?>" style="font-size: 10px; margin:0; ">
+					<b>Fecha:</b><br> ${unpaid.date} <br>
+				</div>
+					`
+					$("#history-unpaids").append(div)
+				}
+			}
+		
+			return true;
+		},
+		error: function(xhr, status, error){
+				console.log(xhr.responseText);
+		},
+	});
 }
 
 $(document).ready(function(){
@@ -201,6 +232,7 @@ $(document).ready(function(){
 	remove_pago();
 	openMap();
 	saveCardPos();
+	getUnpaidRequest();
 	if(level_user=='admin'){
 		over_edit();
 		save_date();

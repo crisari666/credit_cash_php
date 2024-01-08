@@ -135,6 +135,7 @@
 				<div class="col-md-3">
 					<button type="submit" id="btn_submit" class="btn btn-default font-red bold">Crear Tarjeta</button>
 				</div>
+				
 			</form>
 		</div>
 	</div>

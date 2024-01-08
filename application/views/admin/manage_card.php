@@ -114,6 +114,15 @@ $n_cuotas = $card->n_cuotas;
 	</div>
 <?php endif ?>
 </div>
+<hr/>
+<div class="row">
+	<div class="col-md-12 bg-white">
+		<h4 class="bold">Historial pago no realizado</h4>
+		<div class="row" id="history-unpaids" style="padding-left: 15px; padding-right: 15px;">
+
+		</div>
+	</div>
+</div>
 <? include __DIR__.'/modals/update_card_position_modal.php' ?>
 <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyB42KE_SyTx0mvEWe1Z4EU9ramLWn4JBF4&v=weekly" defer></script>
 <script type="text/javascript">var id_card = '<? echo $this->uri->segment(3); ?>';</script>

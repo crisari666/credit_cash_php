@@ -115,6 +115,7 @@ class Admin extends CI_Controller {
 		$data['card'] = $this->db->query('SELECT * FROM cards WHERE id="'.$id_card.'" LIMIT 1')->result()[0];
 		$data['casillas'] = $this->db->query('SELECT * FROM casillas WHERE id_card="'.$id_card.'" ORDER BY id ASC');
 		$data['clientes'] = $this->Main_model->list_cards();
+
 		$data['ventors'] = $this->Main_model->list_clientes();
 		$data['vista'] = 'manage_card';
 		$data['level'] = 'admin';

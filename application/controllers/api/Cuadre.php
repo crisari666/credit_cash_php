@@ -37,7 +37,7 @@ class Cuadre extends REST_Controller {
     //If not sunday
     if($nDay != 7){
 
-      $pendingCards = $this->db->query("SELECT id, saldo_pendiente, last_pay, pago_diario FROM cards WHERE saldo_pendiente > '0' AND id_ventor='".$idVentor."' AND last_pay<'".$limitDate."'")->result();
+      $pendingCards = $this->db->query("SELECT id, saldo_pendiente, last_pay, pago_diario FROM cards WHERE saldo_pendiente > '0' AND id_ventor='".$idVentor."' AND last_pay<'".$limitDate."' AND status='0'")->result();
 
       foreach ($pendingCards as $key => $card) {
         //var_dump($card);
@@ -85,6 +85,29 @@ class Cuadre extends REST_Controller {
       'nDay' => $nDay
     );
     $this->response($response, REST_Controller::HTTP_OK);
+  }
+
+  public function fixUnpaidsCards_get() {
+    // // 1. reinciiar todas las cards a 0 pagos atrasados
+    
+    
+    // $reset = $this->db->query("UPDATE cards SET delayed_payments='0'");
+
+    // $query = $this->db->query("SELECT *, COUNT(id_card) as nUnPaids FROM unpaids WHERE payed='0' GROUP BY id_card");
+
+    // foreach ($query->result() as $key => $unpaid) {
+    //   //echo var_dump($unpaid);
+    //   //echo var_dump($unpaid->nUnPaids);
+    //   $nUnpaids = $unpaid->nUnPaids;
+    //   $this->db->query("UPDATE cards SET delayed_payments='".$nUnpaids."' WHERE id='".$unpaid->id_card."'");
+    // }
+    // $this->response(
+    //   array(
+    //     'cards' => $query->result(),
+    //     'reset' => $reset,
+    //   ),
+    //   REST_Controller::HTTP_OK
+    // );
   }
 
   

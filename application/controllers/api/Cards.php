@@ -52,7 +52,7 @@ class Cards extends REST_Controller {
 
     $totalUnpaids = $this->db->query('SELECT COUNT(id) as nUnpaids FROM unpaids WHERE id_card="'.$idCard.'" AND payed ="0" ')->result()[0]->nUnpaids;
 
-    $this->db->query('UPDATE cards SET delayed_payments="'.$totalUnpaids.'"');
+    $this->db->query('UPDATE cards SET delayed_payments="'.$totalUnpaids.'" WHERE id="'.$idCard.'"');
 
     $this->response(array(
       'card' => $card,

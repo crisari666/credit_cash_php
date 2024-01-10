@@ -91,7 +91,7 @@
 							
 						</div>
 					</td>
-					<td class="bg-grey-cararra bold bg-font-grey-cararrai"><? echo $c->nombre ?></td>
+					<td class="bg-grey-cararra bold bg-font-grey-cararrai"><? echo $c->nombre ?> Atraso(<? echo $c->delayed_payments?>) </td>
 					<?php 
 					$hoy = date('Y-m-d');
 					$last_pago = explode(' ', $c->last_pay)[0];

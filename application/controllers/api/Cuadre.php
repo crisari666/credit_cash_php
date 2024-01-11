@@ -88,26 +88,26 @@ class Cuadre extends REST_Controller {
   }
 
   public function fixUnpaidsCards_get() {
-    // // 1. reinciiar todas las cards a 0 pagos atrasados
+    // 1. reinciiar todas las cards a 0 pagos atrasados
     
     
-    // $reset = $this->db->query("UPDATE cards SET delayed_payments='0'");
+    $reset = $this->db->query("UPDATE cards SET delayed_payments='0'");
 
-    // $query = $this->db->query("SELECT *, COUNT(id_card) as nUnPaids FROM unpaids WHERE payed='0' GROUP BY id_card");
+    $query = $this->db->query("SELECT *, COUNT(id_card) as nUnPaids FROM unpaids WHERE payed='0' GROUP BY id_card");
 
-    // foreach ($query->result() as $key => $unpaid) {
-    //   //echo var_dump($unpaid);
-    //   //echo var_dump($unpaid->nUnPaids);
-    //   $nUnpaids = $unpaid->nUnPaids;
-    //   $this->db->query("UPDATE cards SET delayed_payments='".$nUnpaids."' WHERE id='".$unpaid->id_card."'");
-    // }
-    // $this->response(
-    //   array(
-    //     'cards' => $query->result(),
-    //     'reset' => $reset,
-    //   ),
-    //   REST_Controller::HTTP_OK
-    // );
+    foreach ($query->result() as $key => $unpaid) {
+      //echo var_dump($unpaid);
+      //echo var_dump($unpaid->nUnPaids);
+      $nUnpaids = $unpaid->nUnPaids;
+      $this->db->query("UPDATE cards SET delayed_payments='".$nUnpaids."' WHERE id='".$unpaid->id_card."'");
+    }
+    $this->response(
+      array(
+        // 'cards' => $query->result(),
+        'reset' => $reset,
+      ),
+      REST_Controller::HTTP_OK
+    );
   }
 
   

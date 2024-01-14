@@ -51,10 +51,10 @@
 			if($pendiente == 0){
 				$bg = 'bg-green-jungle';
 			}
-			$last_ = strtotime($c->last_pay);
 			$date_create = strtotime($c->date);
-			$dife = $hoy_ - $last_;
-			$dife_create = $hoy_ -  $date_create;
+			$dife_create = floor(($hoy_ -  $date_create) / $_1);
+			$last_ =  strtotime($c->last_pay == "0000-00-00 00:00:00" ? $c->date : $c->last_pay);
+			$dife =  $hoy_ - $last_;
 			$nUnpaid = $c->delayed_payments;
 			if($c->status == 1){
 				$bg_ = 'bg-dark bg-font-dark';
@@ -71,7 +71,6 @@
 			}else{
 				$bg_ = 'bg-green-jungle';
 			}
-
 			$uri = $this->uri->segment(2);
 			if($pendiente==0 && $dife>=$_1 && $uri == 'lista_tarjetas'){$show=false;}
 			if ($show == true): 

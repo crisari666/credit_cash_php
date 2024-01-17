@@ -54,19 +54,27 @@
 			$date_create = strtotime($c->date);
 			$dife_create = floor(($hoy_ -  $date_create) / $_1);
 			$last_ =  strtotime($c->last_pay == "0000-00-00 00:00:00" ? $c->date : $c->last_pay);
-			$dife =  $hoy_ - $last_;
+			$dife = $hoy_ - $last_;
+			if($c->id == 42827){
+				var_dump($hoy);
+				var_dump($dife);
+				var_dump($dife_create);
+				var_dump($c->date);
+				var_dump($c->last_pay);
+				var_dump($nUnpaid);
+			}
 			$nUnpaid = $c->delayed_payments;
 			if($c->status == 1){
 				$bg_ = 'bg-dark bg-font-dark';
-			}else if($nUnpaid >= 30 || $dife >= $_30){
+			}else if($nUnpaid >= 30 || $dife_create >= $_30){
 				$bg_ = 'bg-purple';
 			}else if($c->last_pay == '0000-00-00 00:00:00'){
-				$bg_ = 'bg-green-white';
+				$bg_ = 'bg-green-jungle';
 			}else if($nUnpaid >= 7 || $dife >= $_7){
 				$bg_ = 'bg-red-soft';
 			}else if($nUnpaid >= 5 || $dife >= $_5){
 				$bg_ = 'bg-yellow-gold';
-			}else if($nUnpaid >= 3 || $dife >= 3){
+			}else if($nUnpaid >= 3 || $dife >= $_3){
 				$bg_ = 'bg-yellow-crusta';
 			}else{
 				$bg_ = 'bg-green-jungle';

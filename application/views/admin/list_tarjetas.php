@@ -52,17 +52,22 @@
 				$bg = 'bg-green-jungle';
 			}
 			$date_create = strtotime($c->date);
-			$dife_create = floor(($hoy_ -  $date_create) / $_1);
+			$dife_create = floor($hoy_ -  $date_create);
 			$last_ =  strtotime($c->last_pay == "0000-00-00 00:00:00" ? $c->date : $c->last_pay);
 			$dife = $hoy_ - $last_;
-			if($c->id == 42827){
-				var_dump($hoy);
-				var_dump($dife);
-				var_dump($dife_create);
-				var_dump($c->date);
-				var_dump($c->last_pay);
-				var_dump($nUnpaid);
-			}
+			// if($c->id == 39642){
+			// 	var_dump($hoy_);
+			// 	echo "<br />";
+			// 	var_dump($dife);
+			// 	echo "<br />";
+			// 	var_dump($dife_create);
+			// 	echo "<br />";
+			// 	var_dump($c->date);
+			// 	echo "<br />";
+			// 	var_dump($c->last_pay);
+			// 	echo "<br />";
+			// 	var_dump($nUnpaid);
+			// }
 			$nUnpaid = $c->delayed_payments;
 			if($c->status == 1){
 				$bg_ = 'bg-dark bg-font-dark';

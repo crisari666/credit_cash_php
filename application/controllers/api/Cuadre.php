@@ -60,7 +60,7 @@ class Cuadre extends REST_Controller {
           }
         }
         
-        if($canCreate){
+        if($canCreate && $idCard > 0){
           $this->db->query("INSERT INTO unpaids (id_card, date) VALUES ('".$idCard."','".date('Y-m-d H:i:s')."')");
         }
 

@@ -1,21 +1,28 @@
 var porcent;
 var enable = 0;
-var selectedFotos = [];
+var typedFotos = { documento: null, casa: null, trabajo: null };
+var typedFotoUrls = { documento: null, casa: null, trabajo: null };
 $(document).ready(function(){
 	change_val();
 	add_target();
 	getUserPosition();
-	setupFotoPreview();
+	setupTypedFotos();
+	setupStackedModals();
 	porcent = $('#porcentaje');
 });
+	function setupStackedModals(){
+		$(document).on('show.bs.modal', '.modal', function(){
+			var zIndex = 1040 + (10 * $('.modal:visible').length);
+			$(this).css('z-index', zIndex);
+			setTimeout(function(){
+				$('.modal-backdrop').not('.modal-stack').css('z-index', zIndex - 1).addClass('modal-stack');
+			}, 0);
+		});
+	}
 	function add_target(){
 		$('#form_tarjeta').on('submit',function(event){
 			event.preventDefault();
 			$('#alert_error').hide();
-			if(selectedFotos.length > 5){
-				$('#fotos_limit_msg').show();
-				return;
-			}
 			var fd = new FormData();
 			fd.append('fecha', $('input#fecha').val());
 			fd.append('name', $('#name').val());
@@ -31,9 +38,11 @@ $(document).ready(function(){
 			fd.append('lat', $('#latInput').val());
 			fd.append('lng', $('#lngInput').val());
 			fd.append('location_link', $('#location_link').val());
-			for(var i = 0; i < selectedFotos.length; i++){
-				fd.append('fotos[]', selectedFotos[i]);
-			}
+			['documento','casa','trabajo'].forEach(function(tipo){
+				if(typedFotos[tipo]){
+					fd.append('foto_'+tipo, typedFotos[tipo]);
+				}
+			});
 			$.ajax({
 				url: base_url+'ajax/crear_tarjeta',
 				type: 'POST',
@@ -65,30 +74,40 @@ $(document).ready(function(){
 			});
 		});
 	}
-	function setupFotoPreview(){
-		$('#fotos').on('change', function(){
-			var files = Array.prototype.slice.call(this.files || []);
-			$('#fotos_limit_msg').hide();
-			if(files.length > 5){
-				$('#fotos_limit_msg').show();
-				files = files.slice(0, 5);
+	function updateImagenesBadge(){
+		var n = 0;
+		['documento','casa','trabajo'].forEach(function(t){ if(typedFotos[t]){ n++; } });
+		var $badge = $('#imagenesCountBadge');
+		if(n > 0){ $badge.text(n).show(); } else { $badge.hide().text('0'); }
+	}
+	function setupTypedFotos(){
+		$('.js-typed-foto').on('change', function(){
+			var tipo = $(this).data('tipo');
+			var file = this.files && this.files[0] ? this.files[0] : null;
+			if(!file || !file.type || file.type.indexOf('image/') !== 0){
+				typedFotos[tipo] = null;
+				typedFotoUrls[tipo] = null;
+				$('.js-typed-thumb-wrap[data-tipo="'+tipo+'"]').hide();
+				updateImagenesBadge();
+				return;
 			}
-			selectedFotos = files;
-			var $preview = $('#fotos_preview').empty();
-			selectedFotos.forEach(function(file){
-				if(!file.type || file.type.indexOf('image/') !== 0){ return; }
-				var reader = new FileReader();
-				reader.onload = function(e){
-					var col = $('<div class="col-xs-4 col-md-4" style="margin-bottom:8px;"></div>');
-					col.append($('<img>').attr({
-						src: e.target.result,
-						alt: file.name,
-						style: 'max-width:100%;height:auto;border:1px solid #ddd;border-radius:4px;'
-					}));
-					$preview.append(col);
-				};
-				reader.readAsDataURL(file);
-			});
+			typedFotos[tipo] = file;
+			var reader = new FileReader();
+			reader.onload = function(e){
+				typedFotoUrls[tipo] = e.target.result;
+				$('.js-typed-thumb[data-tipo="'+tipo+'"]').attr('src', e.target.result);
+				$('.js-typed-thumb-wrap[data-tipo="'+tipo+'"]').show();
+				updateImagenesBadge();
+			};
+			reader.readAsDataURL(file);
+		});
+		$(document).on('click', '.js-open-foto-preview', function(e){
+			e.preventDefault();
+			var tipo = $(this).data('tipo');
+			var src = typedFotoUrls[tipo];
+			if(!src){ return; }
+			$('#previewImage').attr('src', src);
+			$('#modalImagePreview').modal('show');
 		});
 	}
 	function change_val(){

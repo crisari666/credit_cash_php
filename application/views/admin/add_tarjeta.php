@@ -102,11 +102,13 @@
 					<span class="help-block">Pega el link de WhatsApp o Google Maps</span>
 				</div></div>
 				<div class="col-md-4"><div class="form-group">
-					<label class="control-label bold" for="fotos">Fotos cliente</label>
-					<input type="file" id="fotos" name="fotos[]" class="form-control" accept="image/*" multiple aria-describedby="fotos_help">
-					<span id="fotos_help" class="help-block">Hasta 5 imagenes (se comprimen a 1024px)</span>
-					<div id="fotos_preview" class="row" style="margin-top:8px;"></div>
-					<div id="fotos_limit_msg" class="text-danger" style="display:none;" role="alert">Maximo 5 fotos</div>
+					<label class="control-label bold">Imagenes</label>
+					<button type="button" id="btnOpenImagenes" class="btn btn-warning bold btn-block" data-toggle="modal" data-target="#modalAddCardImages" aria-label="Abrir imagenes del cliente">
+						Imagenes
+						<i class="fa fa-image" aria-hidden="true"></i>
+						<span class="badge" id="imagenesCountBadge" style="display:none;">0</span>
+					</button>
+					<span class="help-block">Documento, Casa y Trabajo</span>
 				</div></div>
 				<div class="clearfix"></div>
 				
@@ -153,6 +155,8 @@
 	</div>
 </div>
 <? include __DIR__."/modals/add_card_position_modal.php" ?>
+<? include __DIR__."/modals/add_card_images_modal.php" ?>
+<? include __DIR__."/modals/image_preview_modal.php" ?>
 <script src="<? echo base_url(); ?>assets/global/plugins/bootstrap-datepicker/js/bootstrap-datepicker.min.js" type="text/javascript"></script>
 <link href="<? echo base_url(); ?>assets/global/plugins/bootstrap-timepicker/css/bootstrap-timepicker.min.css" rel="stylesheet" type="text/css" />
 <script src="<? echo base_url(); ?>assets/global/plugins/bootstrap-timepicker/js/bootstrap-timepicker.min.js" type="text/javascript"></script>

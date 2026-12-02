@@ -1,0 +1,3 @@
+ALTER TABLE cards
+  ADD COLUMN location_link VARCHAR(500) NULL DEFAULT NULL AFTER lng,
+  ADD COLUMN fotos TEXT NULL AFTER location_link;

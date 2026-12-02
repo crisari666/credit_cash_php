@@ -3,3 +3,4 @@ system/cache/*
 .vscode/
 # Added by code-review-graph
 .code-review-graph/
+env.php

@@ -1,6 +1,6 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
-
+include __DIR__."/../../env.php";
 /*
 | -------------------------------------------------------------------
 | DATABASE CONNECTIVITY SETTINGS
@@ -75,10 +75,10 @@ $query_builder = TRUE;
 
 $db['default'] = array(
 	'dsn'	=> '',
-	'hostname' => 'localhost',
-	'username' => 'graciadev_creditcash',
-	'password' => 'd3m0n1045h?',
-	'database' => 'graciadev_creditcash',
+	'hostname' => $ENV_DB_HOSTNAME,
+	'username' => $ENV_DB_USERNAME,
+	'password' => $ENV_DB_PASSWORD,
+	'database' => $ENV_DB_DATABASE,
 	'dbdriver' => 'mysqli',
 	'dbprefix' => '',
 	'pconnect' => FALSE,

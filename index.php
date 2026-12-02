@@ -1,4 +1,5 @@
 <?php
+include "env.php";
 /**
  * CodeIgniter
  *

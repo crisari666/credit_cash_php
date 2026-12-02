@@ -407,6 +407,104 @@ class Ajax extends CI_Controller {
 		$data['caja'] = $data['caja_inicial'] + $data['recogida'] - $data['total_prestamos'] - $data['gastos'];
 		$this->Main_model->cuadre_ventor($data,$id_ventor);
 	}
+
+	/**
+	 * Best-effort parse of Google Maps / WhatsApp share URLs into lat/lng.
+	 */
+	private function _parse_location_link($url){
+		$result = array('lat' => null, 'lng' => null);
+		if($url === '' || $url === null){ return $result; }
+		if(preg_match('/@(-?\d+\.?\d*),(-?\d+\.?\d*)/', $url, $m)){
+			$result['lat'] = $m[1];
+			$result['lng'] = $m[2];
+			return $result;
+		}
+		if(preg_match('/[?&](?:q|query|ll)=(-?\d+\.?\d*)[,+\s](-?\d+\.?\d*)/', $url, $m)){
+			$result['lat'] = $m[1];
+			$result['lng'] = $m[2];
+			return $result;
+		}
+		if(preg_match('/(-?\d{1,2}\.\d+)[,+\s](-?\d{1,3}\.\d+)/', $url, $m)){
+			$result['lat'] = $m[1];
+			$result['lng'] = $m[2];
+		}
+		return $result;
+	}
+
+	/**
+	 * Save uploaded images for a card, resize longest side to 1024px.
+	 * Expects input name "fotos" (single or multiple).
+	 */
+	private function _save_card_photos($id_card, $field = 'fotos', $max = 5){
+		$saved = array();
+		if(!isset($_FILES[$field]) || !is_array($_FILES[$field]['name'])){
+			if(isset($_FILES[$field]) && $_FILES[$field]['error'] === UPLOAD_ERR_OK){
+				$_FILES[$field] = array(
+					'name' => array($_FILES[$field]['name']),
+					'type' => array($_FILES[$field]['type']),
+					'tmp_name' => array($_FILES[$field]['tmp_name']),
+					'error' => array($_FILES[$field]['error']),
+					'size' => array($_FILES[$field]['size']),
+				);
+			} else {
+				return $saved;
+			}
+		}
+		$dir = FCPATH.'assets/imgClient/';
+		if(!is_dir($dir)){
+			@mkdir($dir, 0755, true);
+		}
+		$count = count($_FILES[$field]['name']);
+		$limit = min($count, (int)$max);
+		$this->load->library('upload');
+		$this->load->library('image_lib');
+		for($i = 0; $i < $limit; $i++){
+			if($_FILES[$field]['error'][$i] !== UPLOAD_ERR_OK){ continue; }
+			$_FILES['card_foto_one'] = array(
+				'name' => $_FILES[$field]['name'][$i],
+				'type' => $_FILES[$field]['type'][$i],
+				'tmp_name' => $_FILES[$field]['tmp_name'][$i],
+				'error' => $_FILES[$field]['error'][$i],
+				'size' => $_FILES[$field]['size'][$i],
+			);
+			$config = array(
+				'upload_path' => $dir,
+				'allowed_types' => 'jpg|jpeg|png|webp',
+				'file_name' => 'card'.$id_card.'_'.time().'_'.$i.'_'.mt_rand(100,999),
+				'overwrite' => FALSE,
+				'max_size' => 8192,
+			);
+			$this->upload->initialize($config);
+			if(!$this->upload->do_upload('card_foto_one')){
+				continue;
+			}
+			$fileName = $this->upload->data('file_name');
+			$this->_resize_card_photo($dir.$fileName);
+			$saved[] = $fileName;
+		}
+		return $saved;
+	}
+
+	private function _resize_card_photo($path){
+		if(!is_file($path)){ return; }
+		$info = @getimagesize($path);
+		if(!$info){ return; }
+		$w = (int)$info[0];
+		$h = (int)$info[1];
+		if($w <= 1024 && $h <= 1024){ return; }
+		$config = array(
+			'image_library' => 'gd2',
+			'source_image' => $path,
+			'maintain_ratio' => TRUE,
+			'quality' => '80%',
+			'width' => 1024,
+			'height' => 1024,
+			'master_dim' => ($w >= $h) ? 'width' : 'height',
+		);
+		$this->image_lib->clear();
+		$this->image_lib->initialize($config);
+		$this->image_lib->resize();
+	}
  	
 }
 

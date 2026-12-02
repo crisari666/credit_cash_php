@@ -199,19 +199,87 @@ class Ajax extends CI_Controller {
 			$diario = $_POST['diario'];
 			$n_cuotas = $_POST['n_cuotas'];
 			$id_ventor = $_POST['id_ventor'];
-			$lat = $_POST['lat'];
-			$lng = $_POST['lng'];
+			$lat = isset($_POST['lat']) ? $_POST['lat'] : 'null';
+			$lng = isset($_POST['lng']) ? $_POST['lng'] : 'null';
+			$location_link = isset($_POST['location_link']) ? trim($_POST['location_link']) : '';
+			$parsed = $this->_parse_location_link($location_link);
+			if($parsed['lat'] !== null && ($lat === 'null' || $lat === '' || $lat === null)){
+				$lat = $parsed['lat'];
+				$lng = $parsed['lng'];
+			}
+			$fotos_empty = json_encode(array('documento' => null, 'casa' => null, 'trabajo' => null));
 			$this->db->query('INSERT INTO cards 
-				(date,nombre,direccion,ocupacion,tel,prestamo,total,pago_diario,n_cuotas,saldo_pendiente,cuotas_restantes,id_ventor,lat,lng) VALUES 
-				("'.$fecha.'","'.$name.'","'.$direccion.'","'.$ocupacion.'","'.$tel.'","'.$prestamo.'","'.$total.'","'.$diario.'","'.$n_cuotas.'","'.$total.'","'.$n_cuotas.'","'.$id_ventor.'","'.$lat.'","'.$lng.'");
+				(date,nombre,direccion,ocupacion,tel,prestamo,total,pago_diario,n_cuotas,saldo_pendiente,cuotas_restantes,id_ventor,lat,lng,location_link,fotos) VALUES 
+				('.$this->db->escape($fecha).','.$this->db->escape($name).','.$this->db->escape($direccion).','.$this->db->escape($ocupacion).','.$this->db->escape($tel).','.$this->db->escape($prestamo).','.$this->db->escape($total).','.$this->db->escape($diario).','.$this->db->escape($n_cuotas).','.$this->db->escape($total).','.$this->db->escape($n_cuotas).','.$this->db->escape($id_ventor).','.$this->db->escape($lat).','.$this->db->escape($lng).','.$this->db->escape($location_link).','.$this->db->escape($fotos_empty).')
 			');
 			$id = $this->db->insert_id();
+			$fotos = $this->_save_typed_card_photos($id);
+			$this->db->where('id', $id)->update('cards', array('fotos' => json_encode($fotos)));
 			$array = array(
 				'response' => 1,
-				'id' => $id
+				'id' => $id,
+				'fotos' => $fotos
 			);
 			echo json_encode($array);
 		}
+	}
+
+	public function upload_card_fotos(){
+		if(!isset($_SESSION['data_user'])){
+			echo json_encode(array('response' => 0, 'msg' => 'No autorizado'));
+			return;
+		}
+		$id_card = isset($_POST['id_card']) ? (int)$_POST['id_card'] : 0;
+		if($id_card <= 0){
+			echo json_encode(array('response' => 0, 'msg' => 'Tarjeta invalida'));
+			return;
+		}
+		$card = $this->db->query('SELECT id, fotos FROM cards WHERE id='.(int)$id_card.' LIMIT 1')->row();
+		if(!$card){
+			echo json_encode(array('response' => 0, 'msg' => 'Tarjeta no encontrada'));
+			return;
+		}
+		$fotos = $this->_normalize_fotos($card->fotos);
+		$uploaded = $this->_save_typed_card_photos($id_card);
+		foreach($uploaded as $tipo => $file){
+			if($file){ $fotos[$tipo] = $file; }
+		}
+		$this->db->where('id', $id_card)->update('cards', array('fotos' => json_encode($fotos)));
+		$urls = array();
+		foreach($fotos as $tipo => $file){
+			$urls[$tipo] = $file ? base_url().'assets/imgClient/'.$file : null;
+		}
+		echo json_encode(array(
+			'response' => 1,
+			'fotos' => $fotos,
+			'urls' => $urls
+		));
+	}
+
+	public function update_location_link(){
+		if(!isset($_SESSION['data_user']) || $_SESSION['data_user']->level !== 'admin'){
+			echo json_encode(array('response' => 0, 'msg' => 'Solo admin puede editar ubicacion'));
+			return;
+		}
+		$id_card = isset($_POST['id_card']) ? (int)$_POST['id_card'] : 0;
+		$location_link = isset($_POST['location_link']) ? trim($_POST['location_link']) : '';
+		if($id_card <= 0){
+			echo json_encode(array('response' => 0, 'msg' => 'Tarjeta invalida'));
+			return;
+		}
+		$data = array('location_link' => $location_link);
+		$parsed = $this->_parse_location_link($location_link);
+		if($parsed['lat'] !== null){
+			$data['lat'] = $parsed['lat'];
+			$data['lng'] = $parsed['lng'];
+		}
+		$this->db->where('id', $id_card)->update('cards', $data);
+		echo json_encode(array(
+			'response' => 1,
+			'location_link' => $location_link,
+			'lat' => isset($data['lat']) ? $data['lat'] : null,
+			'lng' => isset($data['lng']) ? $data['lng'] : null
+		));
 	}
 	public function delete_card(){
 		$id = $_POST['id'];
@@ -240,7 +308,17 @@ class Ajax extends CI_Controller {
 		$val = $_POST['val'];
 		$columna = $_POST['column'];
 		$id_card = $_POST['id_card'];
-		$this->db->query('UPDATE cards SET '.$columna.'="'.$val.'" WHERE id="'.$id_card.'"');
+		$allowed = array('nombre','direccion','tel','ocupacion','lat','lng');
+		if(!in_array($columna, $allowed, true)){
+			echo json_encode(array('response'=>0, 'msg'=>'Columna no permitida'));
+			return;
+		}
+		if(($columna === 'lat' || $columna === 'lng' || $columna === 'location_link')
+			&& (!isset($_SESSION['data_user']) || $_SESSION['data_user']->level !== 'admin')){
+			echo json_encode(array('response'=>0, 'msg'=>'Solo admin puede editar ubicacion'));
+			return;
+		}
+		$this->db->where('id', (int)$id_card)->update('cards', array($columna => $val));
 		echo json_encode(array('response'=>1));
 	}
 	public function load_card(){
@@ -431,58 +509,54 @@ class Ajax extends CI_Controller {
 		return $result;
 	}
 
-	/**
-	 * Save uploaded images for a card, resize longest side to 1024px.
-	 * Expects input name "fotos" (single or multiple).
-	 */
-	private function _save_card_photos($id_card, $field = 'fotos', $max = 5){
-		$saved = array();
-		if(!isset($_FILES[$field]) || !is_array($_FILES[$field]['name'])){
-			if(isset($_FILES[$field]) && $_FILES[$field]['error'] === UPLOAD_ERR_OK){
-				$_FILES[$field] = array(
-					'name' => array($_FILES[$field]['name']),
-					'type' => array($_FILES[$field]['type']),
-					'tmp_name' => array($_FILES[$field]['tmp_name']),
-					'error' => array($_FILES[$field]['error']),
-					'size' => array($_FILES[$field]['size']),
-				);
-			} else {
-				return $saved;
+	private function _normalize_fotos($raw){
+		$default = array('documento' => null, 'casa' => null, 'trabajo' => null);
+		$decoded = is_string($raw) ? json_decode($raw, true) : $raw;
+		if(!is_array($decoded)){ return $default; }
+		// Legacy flat array → ignore types
+		if(array_keys($decoded) === range(0, count($decoded) - 1)){
+			return $default;
+		}
+		foreach(array('documento','casa','trabajo') as $tipo){
+			if(isset($decoded[$tipo]) && $decoded[$tipo]){
+				$default[$tipo] = $decoded[$tipo];
 			}
 		}
+		return $default;
+	}
+
+	/**
+	 * Save typed uploads foto_documento / foto_casa / foto_trabajo (max 1024px).
+	 */
+	private function _save_typed_card_photos($id_card){
+		$fotos = array('documento' => null, 'casa' => null, 'trabajo' => null);
 		$dir = FCPATH.'assets/imgClient/';
 		if(!is_dir($dir)){
 			@mkdir($dir, 0755, true);
 		}
-		$count = count($_FILES[$field]['name']);
-		$limit = min($count, (int)$max);
 		$this->load->library('upload');
 		$this->load->library('image_lib');
-		for($i = 0; $i < $limit; $i++){
-			if($_FILES[$field]['error'][$i] !== UPLOAD_ERR_OK){ continue; }
-			$_FILES['card_foto_one'] = array(
-				'name' => $_FILES[$field]['name'][$i],
-				'type' => $_FILES[$field]['type'][$i],
-				'tmp_name' => $_FILES[$field]['tmp_name'][$i],
-				'error' => $_FILES[$field]['error'][$i],
-				'size' => $_FILES[$field]['size'][$i],
-			);
+		foreach(array('documento','casa','trabajo') as $tipo){
+			$field = 'foto_'.$tipo;
+			if(!isset($_FILES[$field]) || $_FILES[$field]['error'] !== UPLOAD_ERR_OK){
+				continue;
+			}
 			$config = array(
 				'upload_path' => $dir,
 				'allowed_types' => 'jpg|jpeg|png|webp',
-				'file_name' => 'card'.$id_card.'_'.time().'_'.$i.'_'.mt_rand(100,999),
+				'file_name' => 'card'.$id_card.'_'.$tipo.'_'.time().'_'.mt_rand(100,999),
 				'overwrite' => FALSE,
 				'max_size' => 8192,
 			);
 			$this->upload->initialize($config);
-			if(!$this->upload->do_upload('card_foto_one')){
+			if(!$this->upload->do_upload($field)){
 				continue;
 			}
 			$fileName = $this->upload->data('file_name');
 			$this->_resize_card_photo($dir.$fileName);
-			$saved[] = $fileName;
+			$fotos[$tipo] = $fileName;
 		}
-		return $saved;
+		return $fotos;
 	}
 
 	private function _resize_card_photo($path){

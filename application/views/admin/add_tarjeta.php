@@ -87,14 +87,26 @@
 				<?php endif ?>
 				<input type="hidden" id="latInput" value="null">
 				<input type="hidden" id="lngInput" value="null">
-				<div class="col-md-4"><div class="form-group">
+				<div class="col-md-8"><div class="form-group">
+					<label class="control-label bold" for="location_link">Link ubicacion</label>
 					<div class="input-group">
-						<div class="input-group-addon bold bg-blue-ebonyclay bg-font-blue-ebonyclay">Ubicacion Cliente</div>
-						<button type="button" id="btn_set_position" data-toggle="modal" data-target="#myModal" class="btn btn-default font-red bold">
-							Ubicacion
-							<i class="fa fa-map-marker" aria-hidden="true"></i>
-						</button>
+						<div class="input-group-addon bold bg-blue-ebonyclay bg-font-blue-ebonyclay">Link</div>
+						<input type="url" id="location_link" name="location_link" class="form-control" placeholder="https://maps.google.com/..." autocomplete="off">
+						<span class="input-group-btn">
+							<button type="button" id="btn_set_position" data-toggle="modal" data-target="#myModal" class="btn btn-default font-red bold" title="Marcar en mapa" aria-label="Marcar ubicacion en mapa">
+								Mapa
+								<i class="fa fa-map-marker" aria-hidden="true"></i>
+							</button>
+						</span>
 					</div>
+					<span class="help-block">Pega el link de WhatsApp o Google Maps</span>
+				</div></div>
+				<div class="col-md-4"><div class="form-group">
+					<label class="control-label bold" for="fotos">Fotos cliente</label>
+					<input type="file" id="fotos" name="fotos[]" class="form-control" accept="image/*" multiple aria-describedby="fotos_help">
+					<span id="fotos_help" class="help-block">Hasta 5 imagenes (se comprimen a 1024px)</span>
+					<div id="fotos_preview" class="row" style="margin-top:8px;"></div>
+					<div id="fotos_limit_msg" class="text-danger" style="display:none;" role="alert">Maximo 5 fotos</div>
 				</div></div>
 				<div class="clearfix"></div>
 				
@@ -125,11 +137,11 @@
 				</div></div>
 				<div class="clearfix"></div>
 				<div class="col-md-12">
-					<div class="alert alert-block alert-success" style="display:none" id="alert_success">
-						<h4 class="alert-heading">Cliente creado</h4>
+					<div class="alert alert-block alert-success" style="display:none" id="alert_success" role="status">
+						<h4 class="alert-heading">Tarjeta creada</h4>
 					</div>
-					<div class="alert alert-block alert-success" style="display:none" id="alert_error">
-						<h4 class="alert-heading">Usuario creado</h4>
+					<div class="alert alert-block alert-danger" style="display:none" id="alert_error" role="alert">
+						<h4 class="alert-heading">No se pudo crear la tarjeta</h4>
 					</div>
 				</div>
 				<div class="col-md-3">

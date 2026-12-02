@@ -1,60 +1,93 @@
 var porcent;
 var enable = 0;
+var selectedFotos = [];
 $(document).ready(function(){
 	change_val();
-	//change_prestamo();
-	//change_n_cuotas();
-	//autocomplete_name();
-	//change_diario();
 	add_target();
 	getUserPosition();
+	setupFotoPreview();
 	porcent = $('#porcentaje');
 });
 	function add_target(){
-		var	cant_cash
-		var diario
 		$('#form_tarjeta').on('submit',function(event){
 			event.preventDefault();
-			var datos = {
-				fecha: $('input#fecha').val(),
-				name: $('#name').val(),
-				direccion: $('#direccion').val(),
-				porcentaje: $(porcent).val(),
-				tel: $('#tel').val(),
-				ocupacion: $('#ocupacion').val(),
-				prestamo: $('#prestamo').val(),
-				total: $('#total_pago').val(),
-				diario: $('#diario').val(),
-				n_cuotas: $('#n_cuotas').val(),
-				id_ventor: $('#id_ventor').val(),
-				lat: $('#latInput').val(),
-				lng: $('#lngInput').val(),
-			};
-			console.log({datos});
+			$('#alert_error').hide();
+			if(selectedFotos.length > 5){
+				$('#fotos_limit_msg').show();
+				return;
+			}
+			var fd = new FormData();
+			fd.append('fecha', $('input#fecha').val());
+			fd.append('name', $('#name').val());
+			fd.append('direccion', $('#direccion').val());
+			fd.append('porcentaje', $(porcent).val());
+			fd.append('tel', $('#tel').val());
+			fd.append('ocupacion', $('#ocupacion').val());
+			fd.append('prestamo', $('#prestamo').val());
+			fd.append('total', $('#total_pago').val());
+			fd.append('diario', $('#diario').val());
+			fd.append('n_cuotas', $('#n_cuotas').val());
+			fd.append('id_ventor', $('#id_ventor').val());
+			fd.append('lat', $('#latInput').val());
+			fd.append('lng', $('#lngInput').val());
+			fd.append('location_link', $('#location_link').val());
+			for(var i = 0; i < selectedFotos.length; i++){
+				fd.append('fotos[]', selectedFotos[i]);
+			}
 			$.ajax({
 				url: base_url+'ajax/crear_tarjeta',
 				type: 'POST',
 				dataType: 'json',
-				data: datos,
+				data: fd,
+				processData: false,
+				contentType: false,
 				beforeSend: function(){
-					$('#btn_submit').prop('disabled',true);
-			
+					$('#btn_submit').prop('disabled',true).attr('aria-busy','true');
 				},
 				success: function(r){
-					console.log(r);
-					console.log();
-					if(r == '1' || (r.response != undefined && r.response == '1')){
+					$('#btn_submit').prop('disabled',false).attr('aria-busy','false');
+					if(r == '1' || (r && r.response != undefined && r.response == '1')){
+						$('#alert_success').show();
 						if(level == 'admin'){
 							window.location = base_url+level+'/list_ventors';
 						}else {
 							window.location = base_url+level+'/';
 						}
-						//$('#name,#direccion,#tel,#ocupacion,#prestamo,#total_pago,#diario,#n_cuotas,#cuotas_restantes,#saldo_pendiente').val('');
+					} else {
+						$('#alert_error').show();
 					}
 				},
 				error: function(xhr, status, error){
+					$('#btn_submit').prop('disabled',false).attr('aria-busy','false');
+					$('#alert_error').show();
 				    console.log(xhr.responseText);
 				},
+			});
+		});
+	}
+	function setupFotoPreview(){
+		$('#fotos').on('change', function(){
+			var files = Array.prototype.slice.call(this.files || []);
+			$('#fotos_limit_msg').hide();
+			if(files.length > 5){
+				$('#fotos_limit_msg').show();
+				files = files.slice(0, 5);
+			}
+			selectedFotos = files;
+			var $preview = $('#fotos_preview').empty();
+			selectedFotos.forEach(function(file){
+				if(!file.type || file.type.indexOf('image/') !== 0){ return; }
+				var reader = new FileReader();
+				reader.onload = function(e){
+					var col = $('<div class="col-xs-4 col-md-4" style="margin-bottom:8px;"></div>');
+					col.append($('<img>').attr({
+						src: e.target.result,
+						alt: file.name,
+						style: 'max-width:100%;height:auto;border:1px solid #ddd;border-radius:4px;'
+					}));
+					$preview.append(col);
+				};
+				reader.readAsDataURL(file);
 			});
 		});
 	}

@@ -220,32 +220,50 @@ const getUnpaidRequest = async() => {
 	});
 }
 
+var pendingManageFotos = { documento: null, casa: null, trabajo: null };
+
+function normalizeCardFotos(raw){
+	var base = { documento: null, casa: null, trabajo: null };
+	if(!raw || typeof raw !== 'object' || Array.isArray(raw)){ return base; }
+	['documento','casa','trabajo'].forEach(function(t){
+		if(raw[t]){ base[t] = raw[t]; }
+	});
+	return base;
+}
+
+function countTypedFotos(fotos){
+	var n = 0;
+	['documento','casa','trabajo'].forEach(function(t){ if(fotos && fotos[t]){ n++; } });
+	return n;
+}
+
 function renderCardPhotosGallery(){
-	var fotos = (typeof cardFotos !== 'undefined' && Array.isArray(cardFotos)) ? cardFotos : [];
-	var $gallery = $('#cardPhotosGallery').empty();
-	var $empty = $('#cardPhotosEmpty');
+	cardFotos = normalizeCardFotos(cardFotos);
 	var $badge = $('#fotosCountBadge');
-	if(fotos.length === 0){
-		$empty.show();
-		$gallery.hide();
-		$badge.hide().text('0');
-		return;
-	}
-	$empty.hide();
-	$gallery.show();
-	$badge.show().text(fotos.length);
-	fotos.forEach(function(file){
-		var col = $('<div class="col-xs-6 col-md-6" style="margin-bottom:12px;"></div>');
-		col.append($('<img>').attr({
-			src: imgClientBase + file,
-			alt: 'Foto cliente',
-			style: 'max-width:100%;height:auto;border:1px solid #ddd;border-radius:4px;'
-		}));
-		$gallery.append(col);
+	var n = countTypedFotos(cardFotos);
+	if(n > 0){ $badge.text(n).show(); } else { $badge.hide().text('0'); }
+	['documento','casa','trabajo'].forEach(function(tipo){
+		var file = cardFotos[tipo];
+		var $empty = $('.js-manage-foto-empty[data-tipo="'+tipo+'"]');
+		var $wrap = $('.js-manage-foto-thumb-wrap[data-tipo="'+tipo+'"]');
+		var $img = $('.js-manage-foto-thumb[data-tipo="'+tipo+'"]');
+		if(file){
+			$empty.hide();
+			$img.attr('src', imgClientBase + file);
+			$wrap.show();
+		} else {
+			$wrap.hide();
+			$img.attr('src', '');
+			$empty.show();
+		}
 	});
 }
 
 function setupLocationLinkUi(){
+	if(typeof canEditLocation !== 'undefined' && !canEditLocation){
+		$('#wrapUpdateCardPos').hide();
+		return;
+	}
 	$('#modalEditLocationLink').on('show.bs.modal', function(){
 		$('#edit_location_link').val($('#cardLocationLink').val() || '');
 		$('#editLocationAlert').hide();
@@ -288,27 +306,52 @@ function setupLocationLinkUi(){
 }
 
 function setupCardPhotosUi(){
+	cardFotos = normalizeCardFotos(cardFotos);
+	renderCardPhotosGallery();
 	$('#modalCardPhotos').on('show.bs.modal', function(){
 		$('#manageFotosAlert').hide();
-		$('#manage_fotos').val('');
+		$('.js-manage-foto-input').val('');
+		pendingManageFotos = { documento: null, casa: null, trabajo: null };
 		renderCardPhotosGallery();
 	});
-	$('#btnUploadCardFotos').on('click', function(){
-		var files = $('#manage_fotos')[0].files;
-		if(!files || files.length === 0){
-			$('#manageFotosAlert').removeClass('alert-success').addClass('alert-danger').text('Selecciona al menos una imagen').show();
+	$('.js-manage-foto-input').on('change', function(){
+		var tipo = $(this).data('tipo');
+		var file = this.files && this.files[0] ? this.files[0] : null;
+		if(!file || !file.type || file.type.indexOf('image/') !== 0){
+			pendingManageFotos[tipo] = null;
 			return;
 		}
-		var current = (typeof cardFotos !== 'undefined' && Array.isArray(cardFotos)) ? cardFotos.length : 0;
-		if(current + files.length > 5){
-			$('#manageFotosAlert').removeClass('alert-success').addClass('alert-danger').text('Maximo 5 fotos por tarjeta').show();
+		pendingManageFotos[tipo] = file;
+		var reader = new FileReader();
+		reader.onload = function(e){
+			$('.js-manage-foto-empty[data-tipo="'+tipo+'"]').hide();
+			$('.js-manage-foto-thumb[data-tipo="'+tipo+'"]').attr('src', e.target.result);
+			$('.js-manage-foto-thumb-wrap[data-tipo="'+tipo+'"]').show();
+		};
+		reader.readAsDataURL(file);
+	});
+	$(document).on('click', '.js-manage-open-preview', function(e){
+		e.preventDefault();
+		var tipo = $(this).data('tipo');
+		var src = $('.js-manage-foto-thumb[data-tipo="'+tipo+'"]').attr('src');
+		if(!src){ return; }
+		$('#previewImage').attr('src', src);
+		$('#modalImagePreview').modal('show');
+	});
+	$('#btnUploadCardFotos').on('click', function(){
+		var hasAny = false;
+		['documento','casa','trabajo'].forEach(function(t){ if(pendingManageFotos[t]){ hasAny = true; } });
+		if(!hasAny){
+			$('#manageFotosAlert').removeClass('alert-success').addClass('alert-danger').text('Selecciona al menos una imagen').show();
 			return;
 		}
 		var fd = new FormData();
 		fd.append('id_card', id_card);
-		for(var i = 0; i < files.length; i++){
-			fd.append('fotos[]', files[i]);
-		}
+		['documento','casa','trabajo'].forEach(function(tipo){
+			if(pendingManageFotos[tipo]){
+				fd.append('foto_'+tipo, pendingManageFotos[tipo]);
+			}
+		});
 		var $btn = $(this);
 		$btn.prop('disabled', true).attr('aria-busy', 'true');
 		$.ajax({
@@ -321,10 +364,11 @@ function setupCardPhotosUi(){
 			success: function(r){
 				$btn.prop('disabled', false).attr('aria-busy', 'false');
 				if(r && r.response == 1){
-					cardFotos = r.fotos || [];
+					cardFotos = normalizeCardFotos(r.fotos);
+					pendingManageFotos = { documento: null, casa: null, trabajo: null };
+					$('.js-manage-foto-input').val('');
 					renderCardPhotosGallery();
-					$('#manage_fotos').val('');
-					$('#manageFotosAlert').removeClass('alert-danger').addClass('alert-success').text('Fotos subidas').show();
+					$('#manageFotosAlert').removeClass('alert-danger').addClass('alert-success').text('Fotos guardadas').show();
 				} else {
 					$('#manageFotosAlert').removeClass('alert-success').addClass('alert-danger').text((r && r.msg) || 'No se pudieron subir').show();
 				}
@@ -349,10 +393,21 @@ $(document).ready(function(){
 	over_card();
 	remove_pago();
 	openMap();
-	saveCardPos();
+	if(typeof canEditLocation === 'undefined' || canEditLocation){
+		saveCardPos();
+	} else {
+		$('#wrapUpdateCardPos').hide();
+	}
 	getUnpaidRequest();
 	setupLocationLinkUi();
 	setupCardPhotosUi();
+	$(document).on('show.bs.modal', '.modal', function(){
+		var zIndex = 1040 + (10 * $('.modal:visible').length);
+		$(this).css('z-index', zIndex);
+		setTimeout(function(){
+			$('.modal-backdrop').not('.modal-stack').css('z-index', zIndex - 1).addClass('modal-stack');
+		}, 0);
+	});
 	if(level_user=='admin'){
 		over_edit();
 		save_date();

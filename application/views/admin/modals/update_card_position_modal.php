@@ -15,7 +15,7 @@
           <div class="col col-md-6">Longitud: <span id="cardLng"></span> </div>
         </div>
         <div class="row">
-          <div class="col col-md-6">
+          <div class="col col-md-6" id="wrapUpdateCardPos">
             <button type="button" id="btnUpdateCardPos" style="margin-top: 8px;" class="mt-1 btn btn-info disabled"> ACTUALIZAR POSICION </button>
           </div>
         </div>

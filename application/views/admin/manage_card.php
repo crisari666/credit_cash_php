@@ -14,6 +14,19 @@ if($casillas->num_rows() > 0){
 	$restantes = $card->n_cuotas;
 }
 $n_cuotas = $card->n_cuotas;
+$location_link = isset($card->location_link) ? trim($card->location_link) : '';
+$fotos_obj = array('documento' => null, 'casa' => null, 'trabajo' => null);
+if(isset($card->fotos) && $card->fotos !== '' && $card->fotos !== null){
+	$decoded = json_decode($card->fotos, true);
+	if(is_array($decoded) && array_keys($decoded) !== range(0, count($decoded) - 1)){
+		foreach(array('documento','casa','trabajo') as $tipo){
+			if(!empty($decoded[$tipo])){ $fotos_obj[$tipo] = $decoded[$tipo]; }
+		}
+	}
+}
+$fotos_count = 0;
+foreach($fotos_obj as $f){ if($f){ $fotos_count++; } }
+$is_admin = isset($_SESSION['data_user']) && $_SESSION['data_user']->level === 'admin';
  ?>
  <style type="text/css" media="screen">
  	.list-group-item{
@@ -49,16 +62,14 @@ $n_cuotas = $card->n_cuotas;
 							<button type="button" id="showModalCardPosition" class="btn btn-info btn-xs" data-lat="<?echo $card->lat?>" data-lng="<?echo $card->lng?>" aria-label="Ver mapa">
 								Mapa <i class="fa fa-map-marker" aria-hidden="true"></i>
 							</button>
+							<?php if ($is_admin): ?>
 							<button type="button" id="btnEditLocationLink" class="btn btn-default btn-xs" aria-label="Editar link de ubicacion" data-toggle="modal" data-target="#modalEditLocationLink">
 								Editar link <i class="fa fa-pencil" aria-hidden="true"></i>
 							</button>
+							<?php endif ?>
 							<button type="button" id="btnShowCardPhotos" class="btn btn-warning btn-xs" aria-label="Ver fotos del cliente" data-toggle="modal" data-target="#modalCardPhotos">
 								Fotos <i class="fa fa-image" aria-hidden="true"></i>
-								<?php if (count($fotos_list) > 0): ?>
-									<span class="badge" id="fotosCountBadge"><? echo count($fotos_list); ?></span>
-								<?php else: ?>
-									<span class="badge" id="fotosCountBadge" style="display:none;">0</span>
-								<?php endif ?>
+								<span class="badge" id="fotosCountBadge" <?php if ($fotos_count === 0): ?>style="display:none;"<?php endif ?>><? echo $fotos_count; ?></span>
 							</button>
 						</span>
 						<input type="hidden" id="cardLocationLink" value="<? echo htmlspecialchars($location_link, ENT_QUOTES, 'UTF-8'); ?>">
@@ -154,11 +165,13 @@ $n_cuotas = $card->n_cuotas;
 <? include __DIR__.'/modals/update_card_position_modal.php' ?>
 <? include __DIR__.'/modals/card_photos_modal.php' ?>
 <? include __DIR__.'/modals/edit_location_link_modal.php' ?>
+<? include __DIR__.'/modals/image_preview_modal.php' ?>
 <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyB42KE_SyTx0mvEWe1Z4EU9ramLWn4JBF4&v=weekly" defer></script>
 <script type="text/javascript">
 	var id_card = '<? echo $this->uri->segment(3); ?>';
-	var cardFotos = <? echo json_encode(array_values($fotos_list)); ?>;
+	var cardFotos = <? echo json_encode($fotos_obj); ?>;
 	var imgClientBase = '<? echo base_url(); ?>assets/imgClient/';
+	var canEditLocation = <? echo $is_admin ? 'true' : 'false'; ?>;
 </script>
 <script src="<? echo base_url(); ?>assets/global/plugins/bootstrap-datepicker/js/bootstrap-datepicker.min.js" type="text/javascript"></script>
 <link href="<? echo base_url(); ?>assets/global/plugins/bootstrap-timepicker/css/bootstrap-timepicker.min.css" rel="stylesheet" type="text/css" />

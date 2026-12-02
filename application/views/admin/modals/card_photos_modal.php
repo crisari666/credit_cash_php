@@ -1,4 +1,4 @@
-<!-- Modal fotos cliente -->
+<!-- Modal fotos tipadas del cliente -->
 <div class="modal fade" id="modalCardPhotos" tabindex="-1" role="dialog" aria-labelledby="modalCardPhotosLabel">
   <div class="modal-dialog" role="document">
     <div class="modal-content">
@@ -7,23 +7,28 @@
         <h4 class="modal-title" id="modalCardPhotosLabel">Fotos del cliente</h4>
       </div>
       <div class="modal-body">
-        <div id="cardPhotosEmpty" class="text-center" style="padding:16px 8px;">
-          <p>Aun no hay fotos de este cliente.</p>
-          <p class="text-muted">Sube una imagen para que el ventor pueda identificarlo.</p>
-        </div>
-        <div id="cardPhotosGallery" class="row" style="display:none;"></div>
-        <hr>
-        <div class="form-group">
-          <label class="control-label bold" for="manage_fotos">Agregar fotos</label>
-          <input type="file" id="manage_fotos" class="form-control" accept="image/*" multiple aria-describedby="manage_fotos_help">
-          <span id="manage_fotos_help" class="help-block">Hasta 5 en total. Se comprimen a 1024px.</span>
+        <div id="cardPhotosGallery">
+          <?php
+          $labels = array('documento' => 'Documento', 'casa' => 'Casa', 'trabajo' => 'Trabajo');
+          foreach ($labels as $tipo => $label): ?>
+          <div class="form-group js-manage-foto-slot" data-tipo="<? echo $tipo; ?>" style="margin-bottom:16px;">
+            <label class="control-label bold"><? echo $label; ?></label>
+            <div class="js-manage-foto-empty text-muted" data-tipo="<? echo $tipo; ?>">Sin imagen de <? echo strtolower($label); ?>.</div>
+            <div class="js-manage-foto-thumb-wrap" data-tipo="<? echo $tipo; ?>" style="display:none; margin-bottom:8px;">
+              <button type="button" class="btn btn-link js-manage-open-preview" data-tipo="<? echo $tipo; ?>" style="padding:0;" title="Ver vista previa" aria-label="Ver vista previa <? echo $label; ?>">
+                <img class="js-manage-foto-thumb" data-tipo="<? echo $tipo; ?>" src="" alt="<? echo $label; ?>" style="max-width:160px;height:auto;border:1px solid #ddd;border-radius:4px;cursor:pointer;">
+              </button>
+            </div>
+            <input type="file" class="form-control js-manage-foto-input" data-tipo="<? echo $tipo; ?>" accept="image/*">
+          </div>
+          <?php endforeach ?>
         </div>
         <div id="manageFotosAlert" class="alert" style="display:none;" role="alert"></div>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-default" data-dismiss="modal">Cerrar</button>
         <button type="button" id="btnUploadCardFotos" class="btn btn-primary">
-          Subir fotos <i class="fa fa-upload" aria-hidden="true"></i>
+          Guardar fotos <i class="fa fa-upload" aria-hidden="true"></i>
         </button>
       </div>
     </div>

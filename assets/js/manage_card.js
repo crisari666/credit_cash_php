@@ -220,6 +220,124 @@ const getUnpaidRequest = async() => {
 	});
 }
 
+function renderCardPhotosGallery(){
+	var fotos = (typeof cardFotos !== 'undefined' && Array.isArray(cardFotos)) ? cardFotos : [];
+	var $gallery = $('#cardPhotosGallery').empty();
+	var $empty = $('#cardPhotosEmpty');
+	var $badge = $('#fotosCountBadge');
+	if(fotos.length === 0){
+		$empty.show();
+		$gallery.hide();
+		$badge.hide().text('0');
+		return;
+	}
+	$empty.hide();
+	$gallery.show();
+	$badge.show().text(fotos.length);
+	fotos.forEach(function(file){
+		var col = $('<div class="col-xs-6 col-md-6" style="margin-bottom:12px;"></div>');
+		col.append($('<img>').attr({
+			src: imgClientBase + file,
+			alt: 'Foto cliente',
+			style: 'max-width:100%;height:auto;border:1px solid #ddd;border-radius:4px;'
+		}));
+		$gallery.append(col);
+	});
+}
+
+function setupLocationLinkUi(){
+	$('#modalEditLocationLink').on('show.bs.modal', function(){
+		$('#edit_location_link').val($('#cardLocationLink').val() || '');
+		$('#editLocationAlert').hide();
+	});
+	$('#btnSaveLocationLink').on('click', function(){
+		var link = $.trim($('#edit_location_link').val());
+		var $btn = $(this);
+		$btn.prop('disabled', true).attr('aria-busy', 'true');
+		$.ajax({
+			url: base_url+'ajax/update_location_link',
+			type: 'POST',
+			dataType: 'json',
+			data: { id_card: id_card, location_link: link },
+			success: function(r){
+				$btn.prop('disabled', false).attr('aria-busy', 'false');
+				if(r && r.response == 1){
+					$('#cardLocationLink').val(link);
+					var $open = $('#btnOpenLocationLink');
+					if(link){
+						$open.attr('href', link).show();
+					} else {
+						$open.attr('href', '#').hide();
+					}
+					if(r.lat){
+						$('#showModalCardPosition').attr('data-lat', r.lat).attr('data-lng', r.lng);
+					}
+					$('#editLocationAlert').removeClass('alert-danger').addClass('alert-success').text('Link guardado').show();
+					setTimeout(function(){ $('#modalEditLocationLink').modal('hide'); }, 700);
+				} else {
+					$('#editLocationAlert').removeClass('alert-success').addClass('alert-danger').text((r && r.msg) || 'No se pudo guardar').show();
+				}
+			},
+			error: function(xhr){
+				$btn.prop('disabled', false).attr('aria-busy', 'false');
+				$('#editLocationAlert').removeClass('alert-success').addClass('alert-danger').text('Error al guardar el link').show();
+				console.log(xhr.responseText);
+			}
+		});
+	});
+}
+
+function setupCardPhotosUi(){
+	$('#modalCardPhotos').on('show.bs.modal', function(){
+		$('#manageFotosAlert').hide();
+		$('#manage_fotos').val('');
+		renderCardPhotosGallery();
+	});
+	$('#btnUploadCardFotos').on('click', function(){
+		var files = $('#manage_fotos')[0].files;
+		if(!files || files.length === 0){
+			$('#manageFotosAlert').removeClass('alert-success').addClass('alert-danger').text('Selecciona al menos una imagen').show();
+			return;
+		}
+		var current = (typeof cardFotos !== 'undefined' && Array.isArray(cardFotos)) ? cardFotos.length : 0;
+		if(current + files.length > 5){
+			$('#manageFotosAlert').removeClass('alert-success').addClass('alert-danger').text('Maximo 5 fotos por tarjeta').show();
+			return;
+		}
+		var fd = new FormData();
+		fd.append('id_card', id_card);
+		for(var i = 0; i < files.length; i++){
+			fd.append('fotos[]', files[i]);
+		}
+		var $btn = $(this);
+		$btn.prop('disabled', true).attr('aria-busy', 'true');
+		$.ajax({
+			url: base_url+'ajax/upload_card_fotos',
+			type: 'POST',
+			dataType: 'json',
+			data: fd,
+			processData: false,
+			contentType: false,
+			success: function(r){
+				$btn.prop('disabled', false).attr('aria-busy', 'false');
+				if(r && r.response == 1){
+					cardFotos = r.fotos || [];
+					renderCardPhotosGallery();
+					$('#manage_fotos').val('');
+					$('#manageFotosAlert').removeClass('alert-danger').addClass('alert-success').text('Fotos subidas').show();
+				} else {
+					$('#manageFotosAlert').removeClass('alert-success').addClass('alert-danger').text((r && r.msg) || 'No se pudieron subir').show();
+				}
+			},
+			error: function(xhr){
+				$btn.prop('disabled', false).attr('aria-busy', 'false');
+				$('#manageFotosAlert').removeClass('alert-success').addClass('alert-danger').text('Error al subir fotos').show();
+				console.log(xhr.responseText);
+			}
+		});
+	});
+}
+
 $(document).ready(function(){
 
 	$('li#date').mouseover(function(){
@@ -233,6 +351,8 @@ $(document).ready(function(){
 	openMap();
 	saveCardPos();
 	getUnpaidRequest();
+	setupLocationLinkUi();
+	setupCardPhotosUi();
 	if(level_user=='admin'){
 		over_edit();
 		save_date();

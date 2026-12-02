@@ -34,7 +34,35 @@ $n_cuotas = $card->n_cuotas;
 					<li class="list-group-item hidden-sm" id="edit" data-val="direccion"> <b>Direccion: </b> <span id="val"><? echo $card->direccion ?></span></li>
 					<li class="list-group-item hidden-sm" id="edit" data-val="tel"> <b>Telefono: </b> <a href="tel:<? echo $card->tel ?>"> <span id="val"><? echo $card->tel ?></span></a></li>
 					<li class="list-group-item hidden-xs hidden-sm" id="edit" data-val="ocupacion"> <b>Ocupacion: </b> <span id="val"><? echo $card->ocupacion ?></span></li>
-					<li class="list-group-item" id="userPos" data-val="latLng"> <b>Ubicacion: </b>  <button id="showModalCardPosition" class="btn btn-info btn-xs" data-lat="<?echo $card->lat?>" data-lng="<?echo $card->lng?>" ><i class="fa fa-map-marker"></i></button> </li>
+					<li class="list-group-item" id="userPos" data-val="latLng">
+						<b>Ubicacion: </b>
+						<span style="display:inline-flex; gap:8px; flex-wrap:wrap; align-items:center; margin-left:4px;">
+							<?php if ($location_link !== ''): ?>
+								<a id="btnOpenLocationLink" class="btn btn-success btn-xs" href="<? echo htmlspecialchars($location_link, ENT_QUOTES, 'UTF-8'); ?>" target="_blank" rel="noopener noreferrer" title="Abrir ubicacion">
+									Abrir ubicacion <i class="fa fa-external-link" aria-hidden="true"></i>
+								</a>
+							<?php else: ?>
+								<a id="btnOpenLocationLink" class="btn btn-success btn-xs" href="#" target="_blank" rel="noopener noreferrer" title="Abrir ubicacion" style="display:none;">
+									Abrir ubicacion <i class="fa fa-external-link" aria-hidden="true"></i>
+								</a>
+							<?php endif ?>
+							<button type="button" id="showModalCardPosition" class="btn btn-info btn-xs" data-lat="<?echo $card->lat?>" data-lng="<?echo $card->lng?>" aria-label="Ver mapa">
+								Mapa <i class="fa fa-map-marker" aria-hidden="true"></i>
+							</button>
+							<button type="button" id="btnEditLocationLink" class="btn btn-default btn-xs" aria-label="Editar link de ubicacion" data-toggle="modal" data-target="#modalEditLocationLink">
+								Editar link <i class="fa fa-pencil" aria-hidden="true"></i>
+							</button>
+							<button type="button" id="btnShowCardPhotos" class="btn btn-warning btn-xs" aria-label="Ver fotos del cliente" data-toggle="modal" data-target="#modalCardPhotos">
+								Fotos <i class="fa fa-image" aria-hidden="true"></i>
+								<?php if (count($fotos_list) > 0): ?>
+									<span class="badge" id="fotosCountBadge"><? echo count($fotos_list); ?></span>
+								<?php else: ?>
+									<span class="badge" id="fotosCountBadge" style="display:none;">0</span>
+								<?php endif ?>
+							</button>
+						</span>
+						<input type="hidden" id="cardLocationLink" value="<? echo htmlspecialchars($location_link, ENT_QUOTES, 'UTF-8'); ?>">
+					</li>
 					<li class="list-group-item"> <b>Prestamo: </b> <? echo $card->prestamo; ?> <i class="fa fa-angle-double-right"></i><br>  <b>Total:</b> <? echo $card->total ?></li>
 				</ul>
 			</div>
@@ -124,8 +152,14 @@ $n_cuotas = $card->n_cuotas;
 	</div>
 </div>
 <? include __DIR__.'/modals/update_card_position_modal.php' ?>
+<? include __DIR__.'/modals/card_photos_modal.php' ?>
+<? include __DIR__.'/modals/edit_location_link_modal.php' ?>
 <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyB42KE_SyTx0mvEWe1Z4EU9ramLWn4JBF4&v=weekly" defer></script>
-<script type="text/javascript">var id_card = '<? echo $this->uri->segment(3); ?>';</script>
+<script type="text/javascript">
+	var id_card = '<? echo $this->uri->segment(3); ?>';
+	var cardFotos = <? echo json_encode(array_values($fotos_list)); ?>;
+	var imgClientBase = '<? echo base_url(); ?>assets/imgClient/';
+</script>
 <script src="<? echo base_url(); ?>assets/global/plugins/bootstrap-datepicker/js/bootstrap-datepicker.min.js" type="text/javascript"></script>
 <link href="<? echo base_url(); ?>assets/global/plugins/bootstrap-timepicker/css/bootstrap-timepicker.min.css" rel="stylesheet" type="text/css" />
 <script src="<? echo base_url(); ?>assets/global/plugins/bootstrap-timepicker/js/bootstrap-timepicker.min.js" type="text/javascript"></script>

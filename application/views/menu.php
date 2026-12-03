@@ -110,30 +110,60 @@
 				</div>
 			</div>
 			<!-- END HEADER MENU -->
-			<div class="menu_responsive hidden-lg">
-				<ul>
+			<!-- Mobile app bar + left drawer -->
+			<header class="cc-appbar hidden-lg" role="banner">
+				<button type="button" class="cc-appbar-toggle" id="cc_drawer_toggle" aria-label="Abrir menu" aria-controls="cc_drawer" aria-expanded="false">
+					<span class="cc-hamburger" aria-hidden="true">
+						<span></span><span></span><span></span>
+					</span>
+				</button>
+				<div class="cc-appbar-title">
 					<?php if ($level == 'admin'): ?>
-						<li class=" "><a href="<? echo base_url().$level; ?>/add_user" class="nav-link"><i class="fa fa-user-plus"></i></a></li>
-						<li class=" "><a href="<? echo base_url().$level; ?>/list_ventors" class="nav-link"><i class="fa fa-list-ol"></i></a></li>
-						<li class="" title="cortes"><a href="<? echo base_url(); ?>admin/periodos" class="nav-link"><i class="fa fa-calendar"></i></a></li>
-						<li class="" title="metas"><a href="<? echo base_url(); ?>admin/metas" class="nav-link"><i class="fa fa-trophy"></i></a></li>
-						<li class="" title="progreso"><a href="<? echo base_url(); ?>admin/metas_progreso" class="nav-link"><i class="fa fa-line-chart"></i></a></li>
-						<li class="" title="gps"><a href="<? echo base_url(); ?>admin/ubicaciones" class="nav-link"><i class="fa fa-map-marker"></i></a></li>
-						<li class="" title="nueva tarjeta"><a href="<? echo base_url().$level; ?>/add_card" class="nav-link"><i class="fa fa-plus"></i></a></li>
-						<li class=""><a href="<? echo base_url().$level; ?>/lista_tarjetas" class="nav-link"><i class="fa fa-list"></i></a></li>
+						Administrador
+					<?php else: ?>
+						<? echo htmlspecialchars($_SESSION['data_user']->user); ?>
+					<?php endif ?>
+				</div>
+				<a href="<? echo base_url(); ?>login/logout" class="cc-appbar-exit" title="Salir" aria-label="Salir">
+					<i class="fa fa-sign-out" aria-hidden="true"></i>
+				</a>
+			</header>
+			<div class="cc-drawer-scrim" id="cc_drawer_scrim" hidden></div>
+			<nav class="cc-drawer" id="cc_drawer" aria-hidden="true" aria-label="Menu principal">
+				<div class="cc-drawer-header">
+					<span class="cc-drawer-brand">Credit Cash</span>
+					<button type="button" class="cc-drawer-close" id="cc_drawer_close" aria-label="Cerrar menu">
+						<i class="fa fa-times" aria-hidden="true"></i>
+					</button>
+				</div>
+				<ul class="cc-drawer-nav">
+					<?php if ($level == 'admin'): ?>
+					<li class="cc-drawer-section">Usuarios</li>
+					<li><a href="<? echo base_url().$level; ?>/add_user"><i class="fa fa-user-plus" aria-hidden="true"></i> Añadir Funcionario</a></li>
+					<li><a href="<? echo base_url().$level; ?>/list_ventors"><i class="fa fa-list-ol" aria-hidden="true"></i> Lista Funcionarios</a></li>
+					<li><a href="<? echo base_url().$level; ?>/add_customer"><i class="fa fa-user" aria-hidden="true"></i> Añadir Cliente</a></li>
+					<li><a href="<? echo base_url().$level; ?>/list_borrowers"><i class="fa fa-users" aria-hidden="true"></i> Lista Clientes</a></li>
+					<li class="cc-drawer-section">Operacion</li>
+					<li><a href="<? echo base_url(); ?>admin/periodos"><i class="fa fa-calendar" aria-hidden="true"></i> Cortes</a></li>
+					<li><a href="<? echo base_url(); ?>admin/metas"><i class="fa fa-cog" aria-hidden="true"></i> Metas · Configurar</a></li>
+					<li><a href="<? echo base_url(); ?>admin/metas_progreso"><i class="fa fa-line-chart" aria-hidden="true"></i> Metas · Progreso</a></li>
+					<li><a href="<? echo base_url(); ?>admin/ubicaciones"><i class="fa fa-map-marker" aria-hidden="true"></i> GPS</a></li>
+					<li><a href="<? echo base_url().$level; ?>/add_card"><i class="fa fa-plus" aria-hidden="true"></i> Nueva Tarjeta</a></li>
+					<li><a href="<? echo base_url().$level; ?>/lista_tarjetas"><i class="fa fa-list" aria-hidden="true"></i> Lista</a></li>
 					<?php endif ?>
 					<?php if ($level == 'ventor'): ?>
-						<li class=""><a href="<? echo base_url().$level; ?>/lista_tarjetas" class="nav-link"><i class="fa fa-list"></i></a></li>
-					<li class="" title="nueva tarjeta"><a href="<? echo base_url().$level; ?>/add_card" class="nav-link"><i class="fa fa-plus"></i></a></li>
-					<li class=""><a href="<? echo base_url().$level; ?>/prestamos" class="nav-link"><i class="fa fa-bar-chart"></i></a></li>
-					<li class=""><a href="<? echo base_url().$level; ?>/gastos" class="nav-link"><i class="fa fa-book"></i></a></li>
-					<li class=""><a href="<? echo base_url().$level; ?>/cuadre" class="nav-link"><i class="fa fa-calculator"></i></a></li>
-					<li class="" title="mis metas"><a href="<? echo base_url(); ?>ventor/lista_tarjetas?metas=1" class="nav-link js-open-metas"><i class="fa fa-trophy"></i></a></li>
+					<li class="cc-drawer-section">Trabajo</li>
+					<li><a href="<? echo base_url().$level; ?>/lista_tarjetas"><i class="fa fa-list" aria-hidden="true"></i> Lista</a></li>
+					<li><a href="<? echo base_url().$level; ?>/add_card"><i class="fa fa-plus" aria-hidden="true"></i> Nueva Tarjeta</a></li>
+					<li><a href="<? echo base_url().$level; ?>/prestamos"><i class="fa fa-bar-chart" aria-hidden="true"></i> Prestamos</a></li>
+					<li><a href="<? echo base_url().$level; ?>/gastos"><i class="fa fa-book" aria-hidden="true"></i> Gastos</a></li>
+					<li><a href="<? echo base_url().$level; ?>/cuadre"><i class="fa fa-calculator" aria-hidden="true"></i> Cuadre caja</a></li>
+					<li><a href="<? echo base_url(); ?>ventor/lista_tarjetas?metas=1" class="js-open-metas"><i class="fa fa-trophy" aria-hidden="true"></i> Mis metas</a></li>
 					<?php endif ?>
-					<li class="menu-dropdown"><a href="<? echo base_url() ?>login/logout"> <i class="fa fa-sign-out"></i><span class="arrow"></span></a>
-					</li>
+					<li class="cc-drawer-section">Cuenta</li>
+					<li><a href="<? echo base_url(); ?>login/logout" class="cc-drawer-exit"><i class="fa fa-sign-out" aria-hidden="true"></i> Salir</a></li>
 				</ul>
-			</div>
+			</nav>
 		</div>
 		<!-- END HEADER -->
 	</div>

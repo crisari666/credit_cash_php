@@ -169,6 +169,14 @@
 <section class="hide" id="content_tr">
 	
 </section>
+<?php
+$is_ventor_session = isset($_SESSION['data_user']) && $_SESSION['data_user']->level === 'ventor';
+if ($is_ventor_session):
+	$metas_fixed_user_id = (int)$_SESSION['data_user']->id;
+	$metas_auto_open = (isset($_GET['metas']) && (string)$_GET['metas'] === '1');
+	include __DIR__.'/modals/metas_progreso_modal.php';
+endif;
+?>
 <?php include __DIR__.'/components/google_maps_script.php'; ?>
 <script src="<? echo base_url() ?>assets/global/plugins/datatables/datatables.min.js" type="text/javascript"></script>
 <script src="<? echo base_url() ?>assets/js/cuadre_lock.js?<? echo strtotime(date('Y-m-d H:i:s')); ?>" type="text/javascript"></script>

@@ -87,15 +87,7 @@ class Ventor extends CI_Controller {
 		$this->load->view('index',$data);
 	}
 	public function metas_progreso(){
-		$id = (int)$_SESSION['data_user']->id;
-		$user = $this->Main_model->user($id);
-		$data['ventors'] = array($user);
-		$data['is_ventor_view'] = 1;
-		$data['fixed_user_id'] = $id;
-		$data['vista'] = 'metas_progreso';
-		$data['level'] = 'admin';
-		$data['title'] = 'Mis metas';
-		$this->load->view('index',$data);
+		redirect('ventor/lista_tarjetas?metas=1', 'refresh');
 	}
 	public function _cuadre_ventor($id_ventor){
 		$hoy = date('Y-m-d');

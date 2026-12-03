@@ -32,7 +32,7 @@
 		<thead>
 			<tr>
 				<th class="text-center" style="width:15px"></th>
-				<th class="text-center" style="width:35px"><i class="fa fa-cog"></i></th>
+				<th class="text-center card-actions-cell"><i class="fa fa-cog"></i></th>
 				<th class="text-center bg-blue-ebonyclay bg-font-blue-ebonyclay">Nombre</th>
 				<th class="text-center bg-blue-ebonyclay bg-font-blue-ebonyclay" style="min-width:110px">Abono</th>
 				<th class="text-center bg-blue-ebonyclay bg-font-blue-ebonyclay" style="min-width:80px">Saldo</th>
@@ -110,17 +110,16 @@
 					data-ventor="<? echo $c->id_ventor; ?>"
 					data-cliente="<? echo isset($c->id_cliente) ? (int)$c->id_cliente : 0; ?>">
 					<td class="<? echo $bg_; ?> text-center" style="width:15px" id="color"></td>
-					<td class="text-center" style="width:80px">
-						<div class="btn-group btn-group-justified btn-group-block btn-group-xs">
-							<a href="<? echo base_url().$_SESSION['data_user']->level; ?>/manage_card/<? echo $c->id; ?>" id="link_card" class="btn btn-xs btn-primary"><i class="fa fa-eye"></i></a>
+					<td class="text-center card-actions-cell">
+						<div class="card-actions">
+							<a href="<? echo base_url().$_SESSION['data_user']->level; ?>/manage_card/<? echo $c->id; ?>" id="link_card" class="btn btn-xs btn-primary" title="Ver"><i class="fa fa-eye"></i></a>
 							<?php if ($pendiente == 0): ?>
 							<button type="button" class="btn btn-xs btn-success btn-renovar-tarjeta" title="Renovar credito"><i class="fa fa-refresh"></i></button>
 							<?php endif; ?>
 							<?php if ($level == 'admin'): ?>
-								<span class="btn btn-xs dark" id="mora" data-status="<? echo $c->status; ?>"><i class="fa fa-exclamation"></i></span>
-								<span class="btn btn-xs btn-danger" id="dele"><i class="fa fa-bomb"></i></span>
+								<span class="btn btn-xs dark" id="mora" data-status="<? echo $c->status; ?>" title="Mora"><i class="fa fa-exclamation"></i></span>
+								<span class="btn btn-xs btn-danger" id="dele" title="Eliminar"><i class="fa fa-bomb"></i></span>
 							<?php endif ?>
-							
 						</div>
 					</td>
 					<td class="bg-grey-cararra bold bg-font-grey-cararrai"><? echo $c->nombre ?> Atraso(<? echo $c->delayed_payments?>) </td>

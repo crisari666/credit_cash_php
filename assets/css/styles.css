@@ -8,6 +8,51 @@
     top: 5px;
     right: 5px; }
 
+/* Card list action buttons: wrap on small screens instead of overlapping */
+.card-actions-cell {
+  width: 72px;
+  min-width: 56px;
+  max-width: 96px;
+  vertical-align: middle !important;
+  white-space: normal;
+}
+
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+}
+
+.card-actions > .btn {
+  float: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  margin: 0;
+  flex: 0 0 auto;
+}
+
+@media (max-width: 767px) {
+  .card-actions-cell {
+    width: 64px;
+    max-width: 72px;
+  }
+
+  .card-actions {
+    gap: 3px;
+  }
+
+  .card-actions > .btn {
+    min-width: 26px;
+    padding-left: 5px;
+    padding-right: 5px;
+  }
+}
+
 table.dataTable tbody th, table.dataTable tbody td {
   padding: 2px 2px !important; }
 

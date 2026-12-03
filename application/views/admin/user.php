@@ -20,6 +20,19 @@
 						<input type="password" id="password" class="form-control" id="" placeholder="">
 					</div>
 				</div></div>
+				<?php if (isset($user->level) && $user->level === 'ventor'): ?>
+				<div class="col-md-4"><div class="form-group">
+					<label class="mt-checkbox">
+						<input type="checkbox" id="location_exempt" value="1" <?php echo !empty($user->location_exempt) ? 'checked' : ''; ?>>
+						Eximir ubicacion GPS
+						<span></span>
+					</label>
+					<span class="help-block">Si esta activo, no se exige GPS ni se muestra el dialogo.</span>
+				</div></div>
+				<div class="col-md-4">
+					<a class="btn btn-info" href="<? echo base_url(); ?>admin/ubicaciones/<? echo $user->id; ?>">Ver historial en mapa</a>
+				</div>
+				<?php endif; ?>
 				<div class="clearfix"></div>
 				<div class="col-md-3">
 					<button type="submit" class="btn btn-primary">Guardar</button>

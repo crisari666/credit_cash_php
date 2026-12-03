@@ -8,7 +8,7 @@
 			<tr>
 				<th class="bg-blue-ebonyclay bg-font-blue-ebonyclay">#</th>
 				<th class="bg-blue-ebonyclay bg-font-blue-ebonyclay">Usuario</th>
-				<th class="bg-blue-ebonyclay bg-font-blue-ebonyclay text-center" colspan="6">Opciones</th>
+				<th class="bg-blue-ebonyclay bg-font-blue-ebonyclay text-center" colspan="7">Opciones</th>
 			</tr>
 		</thead>
 		<tbody>
@@ -32,6 +32,7 @@
 						<td class="text-center"><a href="<? echo base_url(); ?>admin/gastos/<?echo $c->id ?>"><span class="btn-xs bg-green font-dark bold text-uppercase">Gastos</span></a></td>
 						<td class="text-center"><a href="<? echo base_url(); ?>admin/cuadre/<?echo $c->id ?>"><span class="btn-xs bg-dark font-white bold text-uppercase">Cuadre</span></a></td>
 						<td class="text-center"><a href="<? echo base_url(); ?>admin/tarjetas_terminadas/<?echo $c->id ?>"><span class="btn-xs bg-green font-dark bold text-uppercase">Terminadas</span></a></td>
+						<td class="text-center"><a href="<? echo base_url(); ?>admin/ubicaciones/<?echo $c->id ?>"><span class="btn-xs bg-blue font-white bold text-uppercase">GPS</span></a></td>
 
 						<!-- <td class="text-center"><a href="< ? ech o base_url(); ?>admin/capital/< ?echo $c->id ?>"><span class="btn-xs bg-dark font-white bold text-uppercase">Capitales</span></a></td> -->
 						

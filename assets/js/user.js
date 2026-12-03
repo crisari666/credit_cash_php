@@ -12,7 +12,12 @@ $(document).ready(function(){
 			if(enable == 0){
 				var usuario = $(form).find('input#user').val();
 				var pass = $(form).find('input#password').val();
-				var datos = {user: usuario,password:pass, id_user:id_ventor};
+				var datos = {
+					user: usuario,
+					password: pass,
+					id_user: id_ventor,
+					location_exempt: $('#location_exempt').is(':checked') ? 1 : 0
+				};
 				$.ajax({
 					url: base_url+'ajax/update_user',
 					type: 'POST',

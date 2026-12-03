@@ -113,6 +113,10 @@ License: You must have a valid license purchased only from themeforest(the above
 		<!-- BEGIN THEME LAYOUT SCRIPTS -->
 		<script src="<? echo base_url(); ?>assets/layouts/layout3/scripts/layout.min.js" type="text/javascript"></script>
 		<!-- END THEME LAYOUT SCRIPTS -->
+		<?php if (isset($_SESSION['data_user']) && $_SESSION['data_user']->level === 'ventor'): ?>
+			<?php include __DIR__.'/admin/components/location_required_modal.php'; ?>
+			<script src="<? echo base_url(); ?>assets/js/location_tracker.js?<? echo strtotime(date('Y-m-d H:i:s')); ?>" type="text/javascript"></script>
+		<?php endif; ?>
 	</body>
 
 </html>

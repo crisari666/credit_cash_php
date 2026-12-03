@@ -140,7 +140,7 @@ if(!isset($cliente)){ $cliente = null; }
 <? include __DIR__.'/modals/card_photos_modal.php' ?>
 <? include __DIR__.'/modals/edit_location_link_modal.php' ?>
 <? include __DIR__.'/modals/image_preview_modal.php' ?>
-<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyB42KE_SyTx0mvEWe1Z4EU9ramLWn4JBF4&v=weekly" defer></script>
+<?php include __DIR__.'/components/google_maps_script.php'; ?>
 <script type="text/javascript">
 	var id_card = '<? echo $this->uri->segment(3); ?>';
 	if(!id_card){ id_card = '<? echo isset($card->id) ? (int)$card->id : 0; ?>'; }

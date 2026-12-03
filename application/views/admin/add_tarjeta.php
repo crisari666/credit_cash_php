@@ -196,6 +196,6 @@
 		});
 	});
 </script>
-<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyB42KE_SyTx0mvEWe1Z4EU9ramLWn4JBF4&v=weekly" defer></script>
+<?php include __DIR__.'/components/google_maps_script.php'; ?>
 <script src="<? echo base_url() ?>assets/js/cuadre_lock.js?<? echo strtotime(date('Y-m-d H:i:s')); ?>" type="text/javascript"></script>
 <script src="<? echo base_url() ?>assets/js/add_target.js?<? echo strtotime(date('Y-m-d H:i:s')); ?>" type="text/javascript"></script>

@@ -169,6 +169,7 @@
 <section class="hide" id="content_tr">
 	
 </section>
+<?php include __DIR__.'/components/google_maps_script.php'; ?>
 <script src="<? echo base_url() ?>assets/global/plugins/datatables/datatables.min.js" type="text/javascript"></script>
 <script src="<? echo base_url() ?>assets/js/cuadre_lock.js?<? echo strtotime(date('Y-m-d H:i:s')); ?>" type="text/javascript"></script>
 <script src="<? echo base_url() ?>assets/js/renovar_tarjeta.js?<? echo strtotime(date('Y-m-d H:i:s')); ?>" type="text/javascript"></script>

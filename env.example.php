@@ -7,5 +7,5 @@ $ENV_DB_DATABASE = '';
 # Mapbox public token for ventor location history map (admin)
 $ENV_MAPBOX_TOKEN = '';
 
-# Optional: Google Maps JS key (card forms still may use a hardcoded key)
+# Google Maps JS key for card create/manage/list map modals
 $ENV_GOOGLE_MAPS_KEY = '';

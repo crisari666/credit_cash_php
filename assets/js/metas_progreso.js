@@ -35,6 +35,34 @@
     return parseInt($('#meta_user').val(), 10) || 0;
   }
 
+  function destroyChart(tipo) {
+    if (charts[tipo]) {
+      try { charts[tipo].destroy(); } catch (e) { /* ignore */ }
+      charts[tipo] = null;
+    }
+  }
+
+  /** Highcharts v4.x (Metronic): use new Highcharts.Chart, not Highcharts.chart (v5+). */
+  function createColumnChart(tipo, options) {
+    var $chart = $('#' + chartDomId(tipo));
+    if (typeof Highcharts === 'undefined' || typeof Highcharts.Chart !== 'function') {
+      $chart.html('<p class="text-muted">Highcharts no disponible.</p>');
+      return;
+    }
+    destroyChart(tipo);
+    options = options || {};
+    options.chart = $.extend({}, options.chart || {}, {
+      renderTo: chartDomId(tipo),
+      type: (options.chart && options.chart.type) || 'column'
+    });
+    try {
+      charts[tipo] = new Highcharts.Chart(options);
+    } catch (e) {
+      $chart.html('<p class="text-muted">No se pudo dibujar el grafico.</p>');
+      charts[tipo] = null;
+    }
+  }
+
   function renderLevelChart(goal) {
     var tipo = goal.tipo;
     var $chart = $('#' + chartDomId(tipo));
@@ -54,10 +82,7 @@
         $kpi.text('Sin progreso registrado');
         $empty.show();
         $chart.hide();
-        if (typeof Highcharts !== 'undefined' && charts[tipo]) {
-          charts[tipo].destroy();
-          charts[tipo] = null;
-        }
+        destroyChart(tipo);
         return;
       }
       $kpi.text(
@@ -67,11 +92,6 @@
       );
       $empty.hide();
       $chart.show();
-
-      if (typeof Highcharts === 'undefined') {
-        $chart.html('<p class="text-muted">Highcharts no disponible.</p>');
-        return;
-      }
 
       var cats = [];
       var data = [];
@@ -83,12 +103,13 @@
       });
 
       if (!cats.length) {
+        destroyChart(tipo);
         $empty.text('Esta meta no tiene niveles configurados.').show();
         $chart.hide();
         return;
       }
 
-      charts[tipo] = Highcharts.chart(chartDomId(tipo), {
+      createColumnChart(tipo, {
         chart: { type: 'column' },
         title: { text: null },
         subtitle: { text: 'Niveles alcanzados (barra = puntos del nivel)' },
@@ -113,22 +134,19 @@
       $kpi.text('Sin datos de funcionarios');
       $empty.show().text('Aun no hay progreso registrado.');
       $chart.hide();
+      destroyChart(tipo);
       return;
     }
     $kpi.text('Ultimo periodo por funcionario');
     $empty.hide();
     $chart.show();
-    if (typeof Highcharts === 'undefined') {
-      $chart.html('<p class="text-muted">Highcharts no disponible.</p>');
-      return;
-    }
     var catsU = [];
     var vals = [];
     history.forEach(function (h) {
       catsU.push(h.user || ('#' + h.id_user));
       vals.push(Number(h.valor_alcanzado) || 0);
     });
-    charts[tipo] = Highcharts.chart(chartDomId(tipo), {
+    createColumnChart(tipo, {
       chart: { type: 'column' },
       title: { text: null },
       xAxis: { categories: catsU, labels: { rotation: -35 } },
@@ -192,7 +210,11 @@
         if (!goal) {
           goal = { tipo: tipo, nombre: tipo, niveles: [], current: null, history: [] };
         }
-        renderLevelChart(goal);
+        try {
+          renderLevelChart(goal);
+        } catch (err) {
+          /* keep other panels + historial rendering */
+        }
       });
       renderTable(goals);
     });

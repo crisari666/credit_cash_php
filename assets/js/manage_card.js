@@ -91,6 +91,7 @@ function over_card(){
 }
 function remove_pago(){
 	$('#historial_pagos').on('click','[id="remove_abono"]',function(){
+		if (window.CuadreLock && !window.CuadreLock.guardAction()) return;
 		var casilla = $(this).closest('[id="over_card"]');
 		var fecha = $(casilla).data('fecha');
 		if(fecha == hoy){
@@ -104,6 +105,8 @@ function remove_pago(){
 			
 				},
 				success: function(r){
+					try { if (typeof r === 'string' && r.charAt(0) === '{') r = JSON.parse(r); } catch (e) {}
+					if (window.CuadreLock && window.CuadreLock.handleAjaxError(r)) return;
 					if(r=='1'){
 						$(casilla).remove();
 					}

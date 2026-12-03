@@ -1,3 +1,4 @@
+<?php include __DIR__.'/components/cuadre_lock_banner.php'; ?>
 <div class="row">
 	<div class="col-md-3">
 		<div class="form-group">
@@ -37,4 +38,5 @@
 </script>
 <script src="<? echo base_url(); ?>assets/global/plugins/bootstrap-datepicker/js/bootstrap-datepicker.min.js" type="text/javascript"></script>
 <link href="<? echo base_url(); ?>assets/global/plugins/bootstrap-timepicker/css/bootstrap-timepicker.min.css" rel="stylesheet" type="text/css" />
+<script src="<? echo base_url() ?>assets/js/cuadre_lock.js?<? echo strtotime(date('Y-m-d H:i:s')); ?>" type="text/javascript"></script>
 <script src="<? echo base_url() ?>assets/js/prestamos.js?<? echo strtotime(date('Y-m-d H:i:s')); ?>" type="text/javascript"></script>

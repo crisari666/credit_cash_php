@@ -9,6 +9,7 @@
 	});
 	function add_gasto(){
 		$('#add_gasto').click(function(){
+			if (window.CuadreLock && !window.CuadreLock.guardAction()) return;
 			$('#form_gasto').show('fast');
 			//$('#fecha_gasto').datepicker({autoclose: true,startView: "days",minViewMode: "days",format:"yyyy-mm-dd"});
 		});
@@ -145,6 +146,7 @@
 			var fecha = $(form).find('#fecha_gasto').val();
 			var tbody = $('table#table_gastos').find('tbody');
 			var id_user = level == 'admin' ? id_ventor: 0;
+			if (window.CuadreLock && !window.CuadreLock.guardAction()) return;
 			var datos = {nombre: title,monto:monto,descripcion:descr,date:fecha,id_user:id_user};
 			$.ajax({
 				url: base_url+'ajax/add_gasto',
@@ -156,6 +158,8 @@
 				},
 				success: function(r){
 					$(btn).removeAttr('disabled');
+					if (window.CuadreLock && window.CuadreLock.handleAjaxError(r)) return;
+					if (!r || !r[0]) return;
 					var tr =
 					'<tr data-id="'+r[0]['id']+'">'+
 						'<td class="text-center" data-val="'+r[0]['id']+'">'+r[0]['id']+'</td>'+

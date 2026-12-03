@@ -68,6 +68,7 @@ function change_day(){
 				$('.list-group').find('#ac').html(i);
 				$('.list-group').find('#caja_ini').html(i);
 				$('.list-group').find('#recogida').html(i);
+				$('.list-group').find('#cobrados').html(i);
 				$('.list-group').find('#total_prestamos').html(i);
 				$('.list-group').find('#gastos').html(i);
 				$('.list-group').find('#caja').html(i);
@@ -79,6 +80,7 @@ function change_day(){
 				$('.list-group').find('#ac').text(r['ac']);
 				$('.list-group').find('#caja_ini').text(r['ci']);
 				$('.list-group').find('#recogida').text(r['cobros']);
+				$('.list-group').find('#cobrados').text(r['cobrados'] || 0);
 				$('.list-group').find('#total_prestamos').text(r['prestamos']);
 				$('.list-group').find('#gastos').text(r['gastos']);
 				$('.list-group').find('#caja').text(caja);
@@ -184,12 +186,32 @@ function confirmar(){
 			success: function(r){
 				$(btn).removeClass('btn-primary').addClass('bg-green-jungle').html('CUADRE CONFIRMADO <i class="fa fa-check"></i>');
 				$('.list-group-item').addClass('bg-green-jungle');
+				window.cuadre_cerrado = 1;
 				updateUnpaidsCards();
 					console.log(r);
 			},
 			error: function(xhr, status, error){
 					console.log(xhr.responseText);
 			},
+		});
+	});
+	$('#btn_reabrir_cuadre').click(function(){
+		if(!confirm('Reabrir el cuadre de hoy? Se permitiran movimientos otra vez.')) return;
+		var btn = $(this);
+		$.ajax({
+			url: base_url+'ajax/reabrir_cuadre',
+			type: 'POST',
+			dataType: 'json',
+			data: {id_ventor: id_ventor},
+			beforeSend: function(){ $(btn).prop('disabled', true); },
+			success: function(r){
+				if(r && r.ok == 1){
+					window.location.reload();
+				} else {
+					alert((r && r.msg) || 'No se pudo reabrir');
+					$(btn).prop('disabled', false);
+				}
+			}
 		});
 	});
 }

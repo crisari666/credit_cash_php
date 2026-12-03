@@ -1,8 +1,9 @@
+<?php include __DIR__.'/components/cuadre_lock_banner.php'; ?>
 <div class="portlet box blue-hoki">
 	<div class="portlet-title">
 		<div class="caption"><i class="fa fa-edit"></i>Informe de Gastos </div>
 		<div class="actions">
-			<a href="javascript:;" class="btn btn-default btn-sm" id="add_gasto"><i class="fa fa-plus"></i> Añadir </a>
+			<a href="javascript:;" class="btn btn-default btn-sm js-cuadre-lock-disable" id="add_gasto"><i class="fa fa-plus"></i> Añadir </a>
 		</div>
 	</div>
 	<div class="portlet-body">
@@ -110,4 +111,5 @@
 		var id_ventor = '<? echo $this->uri->segment(3); ?>';
 	}
 </script>
+<script src="<? echo base_url(); ?>assets/js/cuadre_lock.js?<? echo strtotime(date('Y-m-d H:i:s')); ?>" type="text/javascript"></script>
 <script src="<? echo base_url(); ?>assets/js/gastos.js?<? echo strtotime(date('Y-m-d H:i:s')); ?>" type="text/javascript"></script>

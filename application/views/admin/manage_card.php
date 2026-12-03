@@ -28,6 +28,7 @@ $fotos_count = 0;
 foreach($fotos_obj as $f){ if($f){ $fotos_count++; } }
 $is_admin = isset($_SESSION['data_user']) && $_SESSION['data_user']->level === 'admin';
  ?>
+<?php include __DIR__.'/components/cuadre_lock_banner.php'; ?>
  <style type="text/css" media="screen">
  	.list-group-item{
  		padding: 5px;
@@ -192,5 +193,9 @@ $is_admin = isset($_SESSION['data_user']) && $_SESSION['data_user']->level === '
 	};
 	var hoy = '<? echo date('Y-m-d'); ?>';
 	var level_user = '<? echo $_SESSION['data_user']->level ?>';
+	var cuadre_cerrado = <?php echo !empty($cuadre_cerrado) ? 1 : 0; ?>;
 </script>
+<?php include __DIR__.'/modals/renovar_tarjeta_modal.php'; ?>
+<script src="<? echo base_url() ?>assets/js/cuadre_lock.js?<? echo strtotime(date('Y-m-d H:i:s')); ?>" type="text/javascript"></script>
+<script src="<? echo base_url() ?>assets/js/renovar_tarjeta.js?<? echo strtotime(date('Y-m-d H:i:s')); ?>" type="text/javascript"></script>
 <script src="<? echo base_url() ?>assets/js/manage_card.js?<? echo strtotime(date('Y-m-d H:i:s')); ?>" type="text/javascript"></script>

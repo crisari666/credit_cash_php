@@ -41,6 +41,7 @@ class Goals {
 		$this->_upsert_puntos($id_user, $meta->id, $hoy, $valor, $puntos);
 	}
 
+	/** Weekly goal valor = sum of loan principal (cards.prestamo), not credit count. */
 	public function evaluate_prestamos_semana($id_user){
 		$meta = $this->_meta_by_tipo('prestamos_semana');
 		if(!$meta){ return; }

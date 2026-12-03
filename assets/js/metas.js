@@ -1,17 +1,20 @@
 (function ($, window) {
   'use strict';
 
-  function rowHtml(umbral, puntos) {
+  function rowHtml(umbral, puntos, step) {
+    step = step || '0.01';
     return '<tr>' +
-      '<td><input type="number" class="form-control nivel-umbral" value="' + (umbral || 0) + '"></td>' +
-      '<td><input type="number" class="form-control nivel-puntos" value="' + (puntos || 0) + '"></td>' +
+      '<td><input type="number" class="form-control nivel-umbral" min="0" step="' + step + '" value="' + (umbral || 0) + '"></td>' +
+      '<td><input type="number" class="form-control nivel-puntos" min="0" step="1" value="' + (puntos || 0) + '"></td>' +
       '<td><button type="button" class="btn btn-xs btn-danger btn-remove-nivel">Quitar</button></td>' +
       '</tr>';
   }
 
   $(function () {
     $(document).on('click', '.btn-add-nivel', function () {
-      $(this).closest('.meta-card').find('.meta-niveles tbody').append(rowHtml(0, 0));
+      var $card = $(this).closest('.meta-card');
+      var step = $card.data('tipo') === 'clientes_dia' ? '1' : '0.01';
+      $card.find('.meta-niveles tbody').append(rowHtml(0, 0, step));
     });
 
     $(document).on('click', '.btn-remove-nivel', function () {

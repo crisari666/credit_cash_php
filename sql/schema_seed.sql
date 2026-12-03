@@ -197,7 +197,7 @@ ON DUPLICATE KEY UPDATE `user`=VALUES(`user`);
 
 INSERT INTO `metas` (`tipo`,`nombre`,`activo`,`created_at`) VALUES
 ('clientes_dia','Clientes cobrados por dia',1,NOW()),
-('prestamos_semana','Prestamos creados por semana',1,NOW())
+('prestamos_semana','Monto prestado por semana',1,NOW())
 ON DUPLICATE KEY UPDATE `nombre`=VALUES(`nombre`);
 
 SET FOREIGN_KEY_CHECKS = 1;

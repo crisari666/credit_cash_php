@@ -1,10 +1,19 @@
 (function ($, window) {
   'use strict';
 
+  function valorUnitLabel() {
+    return $('#meta_tipo').val() === 'prestamos_semana' ? 'Valor (USD)' : 'Valor (N)';
+  }
+
+  function syncValorHeader() {
+    $('#th_valor_meta').text(valorUnitLabel());
+  }
+
   function renderChart(series) {
     var cats = [];
     var pts = [];
     var vals = [];
+    var valorLabel = valorUnitLabel();
     (series || []).forEach(function (s) {
       cats.push((s.user || '') + ' ' + (s.key || ''));
       pts.push(s.puntos || 0);
@@ -18,16 +27,17 @@
       chart: { type: 'column' },
       title: { text: 'Progreso de metas' },
       xAxis: { categories: cats, labels: { rotation: -45 } },
-      yAxis: [{ title: { text: 'Puntos' } }, { title: { text: 'Valor' }, opposite: true }],
+      yAxis: [{ title: { text: 'Puntos' } }, { title: { text: valorLabel }, opposite: true }],
       series: [
         { name: 'Puntos', data: pts },
-        { name: 'Valor', data: vals, yAxis: 1, type: 'spline' }
+        { name: valorLabel, data: vals, yAxis: 1, type: 'spline' }
       ],
       credits: { enabled: false }
     });
   }
 
   function load() {
+    syncValorHeader();
     $.post(base_url + 'ajax/metas_progreso_data', {
       tipo: $('#meta_tipo').val(),
       id_user: $('#meta_user').val()
@@ -48,6 +58,7 @@
 
   $(function () {
     $('#btn_load_progreso').on('click', load);
+    $('#meta_tipo').on('change', load);
     load();
   });
 })(jQuery, window);

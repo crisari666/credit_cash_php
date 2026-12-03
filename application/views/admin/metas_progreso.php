@@ -4,7 +4,7 @@
 			<label>Tipo de meta</label>
 			<select id="meta_tipo" class="form-control">
 				<option value="clientes_dia">Clientes cobrados / dia</option>
-				<option value="prestamos_semana">Prestamos / semana</option>
+				<option value="prestamos_semana">Monto prestado / semana</option>
 			</select>
 		</div>
 	</div>
@@ -30,7 +30,7 @@
 			<tr>
 				<th>Periodo</th>
 				<th>Usuario</th>
-				<th class="text-right">Valor</th>
+				<th class="text-right" id="th_valor_meta">Valor (N)</th>
 				<th class="text-right">Puntos</th>
 			</tr>
 		</thead>

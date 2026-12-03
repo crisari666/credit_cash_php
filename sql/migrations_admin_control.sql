@@ -80,5 +80,10 @@ SELECT 'clientes_dia','Clientes cobrados por dia',1,NOW()
 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM metas WHERE tipo='clientes_dia');
 
 INSERT INTO `metas` (`tipo`,`nombre`,`activo`,`created_at`)
-SELECT 'prestamos_semana','Prestamos creados por semana',1,NOW()
+SELECT 'prestamos_semana','Monto prestado por semana',1,NOW()
 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM metas WHERE tipo='prestamos_semana');
+
+-- Clarifica nombre visible: umbral = suma USD de cards.prestamo (no N tarjetas)
+UPDATE metas SET nombre='Monto prestado por semana'
+WHERE tipo='prestamos_semana'
+  AND nombre IN ('Prestamos creados por semana','Prestamos / semana');

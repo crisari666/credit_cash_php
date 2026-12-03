@@ -73,6 +73,68 @@ class Main_model extends CI_Model {
 		}
 	}
 
+	public function normalize_fotos_json($raw){
+		$default = array('documento' => null, 'casa' => null, 'trabajo' => null);
+		$decoded = is_string($raw) ? json_decode($raw, true) : $raw;
+		if(!is_array($decoded)){ return $default; }
+		if(array_keys($decoded) === range(0, count($decoded) - 1)){
+			return $default;
+		}
+		foreach(array('documento','casa','trabajo') as $tipo){
+			if(!empty($decoded[$tipo])){
+				$default[$tipo] = $decoded[$tipo];
+			}
+		}
+		return $default;
+	}
+
+	public function cliente_has_required_fotos($fotos){
+		$fotos = $this->normalize_fotos_json($fotos);
+		foreach(array('documento','casa','trabajo') as $tipo){
+			if(empty($fotos[$tipo])){ return false; }
+		}
+		return true;
+	}
+
+	public function merge_fotos($existing, $incoming){
+		$base = $this->normalize_fotos_json($existing);
+		$inc = $this->normalize_fotos_json($incoming);
+		foreach(array('documento','casa','trabajo') as $tipo){
+			if(!empty($inc[$tipo])){
+				$base[$tipo] = $inc[$tipo];
+			}
+		}
+		return $base;
+	}
+
+	/**
+	 * Ensure card has id_cliente; create/upsert cliente from card fields when missing.
+	 * @param object $card
+	 * @return object|null cliente row
+	 */
+	public function ensure_cliente_for_card($card){
+		if(!$card || empty($card->id)){ return null; }
+		$id_cliente = isset($card->id_cliente) ? (int)$card->id_cliente : 0;
+		if($id_cliente > 0){
+			$row = $this->db->query('SELECT * FROM clientes WHERE id='.$id_cliente.' LIMIT 1')->row();
+			if($row){ return $row; }
+		}
+		$id_cliente = $this->upsert_cliente(array(
+			'nombre' => isset($card->nombre) ? $card->nombre : '',
+			'direccion' => isset($card->direccion) ? $card->direccion : '',
+			'tel' => isset($card->tel) ? $card->tel : '',
+			'ocupacion' => isset($card->ocupacion) ? $card->ocupacion : '',
+			'documento_id' => '',
+			'fotos' => isset($card->fotos) ? $card->fotos : null
+		));
+		if($id_cliente > 0){
+			$this->db->where('id', (int)$card->id)->update('cards', array('id_cliente' => $id_cliente));
+			$card->id_cliente = $id_cliente;
+			return $this->db->query('SELECT * FROM clientes WHERE id='.$id_cliente.' LIMIT 1')->row();
+		}
+		return null;
+	}
+
 	public function upsert_cliente($payload){
 		$now = date('Y-m-d H:i:s');
 		$documento_id = isset($payload['documento_id']) ? trim($payload['documento_id']) : '';
@@ -127,12 +189,12 @@ class Main_model extends CI_Model {
 		if($term !== ''){
 			$like = $this->db->escape_like_str($term);
 			return $this->db->query(
-				'SELECT id, nombre, tel, documento_id, direccion, ocupacion FROM clientes
+				'SELECT id, nombre, tel, documento_id, direccion, ocupacion, fotos FROM clientes
 				 WHERE nombre LIKE "%'.$like.'%" OR documento_id LIKE "%'.$like.'%" OR tel LIKE "%'.$like.'%"
 				 ORDER BY nombre ASC LIMIT 30'
 			)->result();
 		}
-		return $this->db->query('SELECT id, nombre, tel, documento_id, direccion, ocupacion FROM clientes ORDER BY nombre ASC LIMIT 100')->result();
+		return $this->db->query('SELECT id, nombre, tel, documento_id, direccion, ocupacion, fotos FROM clientes ORDER BY nombre ASC LIMIT 100')->result();
 	}
 
 	public function movimientos_dia($id_user, $fecha){

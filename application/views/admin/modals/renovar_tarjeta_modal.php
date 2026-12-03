@@ -57,6 +57,19 @@
 					<label>Ocupacion</label>
 					<input type="text" class="form-control" id="renovar_ocupacion">
 				</div>
+				<div id="renovar_docs_section" style="display:none;">
+					<hr>
+					<p class="text-warning bold" id="renovar_docs_msg">Este cliente no tiene las fotos requeridas. Adjunta Documento, Casa y Trabajo.</p>
+					<?php
+					$slots = array('documento' => 'Documento', 'casa' => 'Casa', 'trabajo' => 'Trabajo');
+					foreach ($slots as $key => $label): ?>
+					<div class="form-group renovar-foto-slot" data-tipo="<? echo $key; ?>">
+						<label class="control-label" for="renovar_foto_<? echo $key; ?>"><? echo $label; ?> <span class="font-red js-renovar-req" data-tipo="<? echo $key; ?>">*</span></label>
+						<input type="file" id="renovar_foto_<? echo $key; ?>" class="form-control js-renovar-foto" data-tipo="<? echo $key; ?>" accept="image/*">
+						<small class="text-success js-renovar-ok" data-tipo="<? echo $key; ?>" style="display:none;">Ya en archivo</small>
+					</div>
+					<?php endforeach ?>
+				</div>
 			</div>
 			<div class="modal-footer">
 				<button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>

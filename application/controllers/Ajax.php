@@ -107,6 +107,18 @@ class Ajax extends CI_Controller {
 				$data['renewal_available'] = 1;
 				$data['id_cliente'] = isset($card->id_cliente) ? (int)$card->id_cliente : 0;
 				$data['id_card'] = (int)$id;
+				$fotos_cli = $this->_normalize_fotos(isset($card->fotos) ? $card->fotos : null);
+				$documento_id = '';
+				if(!empty($card->id_cliente)){
+					$cli = $this->db->query('SELECT documento_id, fotos FROM clientes WHERE id='.(int)$card->id_cliente.' LIMIT 1')->row();
+					if($cli){
+						$documento_id = isset($cli->documento_id) ? $cli->documento_id : '';
+						$fotos_cli = $this->_normalize_fotos($cli->fotos);
+					}
+				}
+				$data['documento_id'] = $documento_id;
+				$data['fotos'] = $fotos_cli;
+				$data['fotos_ok'] = $this->Main_model->cliente_has_required_fotos($fotos_cli) ? 1 : 0;
 				$data['card'] = array(
 					'nombre' => $card->nombre,
 					'direccion' => $card->direccion,
@@ -153,6 +165,12 @@ class Ajax extends CI_Controller {
 		foreach ($rows as $v) {
 			$label = $v->nombre;
 			if(!empty($v->documento_id)){ $label .= ' ('.$v->documento_id.')'; }
+			$fotos = $this->_normalize_fotos(isset($v->fotos) ? $v->fotos : null);
+			$fotos_flags = array(
+				'documento' => !empty($fotos['documento']) ? 1 : 0,
+				'casa' => !empty($fotos['casa']) ? 1 : 0,
+				'trabajo' => !empty($fotos['trabajo']) ? 1 : 0
+			);
 			$array[] = array(
 				'label' => $label,
 				'value' => $v->id,
@@ -160,10 +178,37 @@ class Ajax extends CI_Controller {
 				'tel' => $v->tel,
 				'direccion' => $v->direccion,
 				'ocupacion' => $v->ocupacion,
-				'documento_id' => $v->documento_id
+				'documento_id' => $v->documento_id,
+				'fotos' => $fotos_flags,
+				'fotos_ok' => $this->Main_model->cliente_has_required_fotos($fotos) ? 1 : 0
 			);
 		}
 		echo json_encode($array);
+	}
+
+	public function cliente_fotos(){
+		if(!isset($_SESSION['data_user'])){
+			echo json_encode(array('ok'=>0)); return;
+		}
+		$id_cliente = isset($_POST['id_cliente']) ? (int)$_POST['id_cliente'] : (int)$this->uri->segment(3);
+		if($id_cliente <= 0){
+			echo json_encode(array('ok'=>1, 'fotos'=>array('documento'=>0,'casa'=>0,'trabajo'=>0), 'fotos_ok'=>0));
+			return;
+		}
+		$row = $this->db->query('SELECT fotos, documento_id FROM clientes WHERE id='.$id_cliente.' LIMIT 1')->row();
+		$fotos = $this->_normalize_fotos($row ? $row->fotos : null);
+		$flags = array(
+			'documento' => !empty($fotos['documento']) ? 1 : 0,
+			'casa' => !empty($fotos['casa']) ? 1 : 0,
+			'trabajo' => !empty($fotos['trabajo']) ? 1 : 0
+		);
+		echo json_encode(array(
+			'ok' => 1,
+			'documento_id' => $row && isset($row->documento_id) ? $row->documento_id : '',
+			'fotos' => $flags,
+			'fotos_files' => $fotos,
+			'fotos_ok' => $this->Main_model->cliente_has_required_fotos($fotos) ? 1 : 0
+		));
 	}
 
 	public function save_cliente(){
@@ -288,7 +333,6 @@ class Ajax extends CI_Controller {
 				$lat = $parsed['lat'];
 				$lng = $parsed['lng'];
 			}
-			$fotos_empty = json_encode(array('documento' => null, 'casa' => null, 'trabajo' => null));
 			$id_cliente = $this->Main_model->upsert_cliente(array(
 				'id_cliente' => $id_cliente_in,
 				'nombre' => $name,
@@ -297,12 +341,31 @@ class Ajax extends CI_Controller {
 				'ocupacion' => $ocupacion,
 				'documento_id' => $documento_id
 			));
+			$cli = $this->db->query('SELECT fotos FROM clientes WHERE id='.(int)$id_cliente.' LIMIT 1')->row();
+			$existing_fotos = $this->_normalize_fotos($cli ? $cli->fotos : null);
+			$effective = $existing_fotos;
+			foreach(array('documento','casa','trabajo') as $tipo){
+				if($this->_upload_present($tipo)){
+					$effective[$tipo] = '__pending__';
+				}
+			}
+			if(!$this->Main_model->cliente_has_required_fotos($effective)){
+				echo json_encode(array(
+					'ok' => 0,
+					'response' => 0,
+					'error' => 'docs_requeridos',
+					'msg' => 'Se requieren las fotos de Documento, Casa y Trabajo'
+				));
+				return;
+			}
+			$fotos_empty = json_encode(array('documento' => null, 'casa' => null, 'trabajo' => null));
 			$this->db->query('INSERT INTO cards 
 				(date,nombre,direccion,ocupacion,tel,prestamo,total,pago_diario,n_cuotas,saldo_pendiente,cuotas_restantes,id_ventor,id_cliente,id_card_origen,lat,lng,location_link,fotos) VALUES 
 				('.$this->db->escape($fecha).','.$this->db->escape($name).','.$this->db->escape($direccion).','.$this->db->escape($ocupacion).','.$this->db->escape($tel).','.$this->db->escape($prestamo).','.$this->db->escape($total).','.$this->db->escape($diario).','.$this->db->escape($n_cuotas).','.$this->db->escape($total).','.$this->db->escape($n_cuotas).','.$this->db->escape($id_ventor).','.(int)$id_cliente.','.($id_card_origen > 0 ? (int)$id_card_origen : 'NULL').','.$this->db->escape($lat).','.$this->db->escape($lng).','.$this->db->escape($location_link).','.$this->db->escape($fotos_empty).')
 			');
 			$id = $this->db->insert_id();
-			$fotos = $this->_save_typed_card_photos($id);
+			$uploaded = $this->_save_typed_card_photos($id);
+			$fotos = $this->Main_model->merge_fotos($existing_fotos, $uploaded);
 			$this->db->where('id', $id)->update('cards', array('fotos' => json_encode($fotos)));
 			$this->db->where('id', $id_cliente)->update('clientes', array('fotos' => json_encode($fotos)));
 			if (isset($this->goals)) { $this->goals->evaluate_for_user($id_ventor); }
@@ -327,17 +390,25 @@ class Ajax extends CI_Controller {
 			echo json_encode(array('response' => 0, 'msg' => 'Tarjeta invalida'));
 			return;
 		}
-		$card = $this->db->query('SELECT id, fotos FROM cards WHERE id='.(int)$id_card.' LIMIT 1')->row();
+		$card = $this->db->query('SELECT * FROM cards WHERE id='.(int)$id_card.' LIMIT 1')->row();
 		if(!$card){
 			echo json_encode(array('response' => 0, 'msg' => 'Tarjeta no encontrada'));
 			return;
 		}
 		$fotos = $this->_normalize_fotos($card->fotos);
 		$uploaded = $this->_save_typed_card_photos($id_card);
-		foreach($uploaded as $tipo => $file){
-			if($file){ $fotos[$tipo] = $file; }
-		}
+		$fotos = $this->Main_model->merge_fotos($fotos, $uploaded);
 		$this->db->where('id', $id_card)->update('cards', array('fotos' => json_encode($fotos)));
+		$id_cliente = isset($card->id_cliente) ? (int)$card->id_cliente : 0;
+		if($id_cliente <= 0){
+			$cliente = $this->Main_model->ensure_cliente_for_card($card);
+			$id_cliente = $cliente ? (int)$cliente->id : 0;
+		}
+		if($id_cliente > 0){
+			$cli = $this->db->query('SELECT fotos FROM clientes WHERE id='.$id_cliente.' LIMIT 1')->row();
+			$cli_fotos = $this->Main_model->merge_fotos($cli ? $cli->fotos : null, $fotos);
+			$this->db->where('id', $id_cliente)->update('clientes', array('fotos' => json_encode($cli_fotos)));
+		}
 		$urls = array();
 		foreach($fotos as $tipo => $file){
 			$urls[$tipo] = $file ? base_url().'assets/imgClient/'.$file : null;
@@ -411,7 +482,7 @@ class Ajax extends CI_Controller {
 		$val = $_POST['val'];
 		$columna = $_POST['column'];
 		$id_card = $_POST['id_card'];
-		$allowed = array('nombre','direccion','tel','ocupacion','lat','lng');
+		$allowed = array('nombre','direccion','tel','ocupacion','lat','lng','documento_id');
 		if(!in_array($columna, $allowed, true)){
 			echo json_encode(array('response'=>0, 'msg'=>'Columna no permitida'));
 			return;
@@ -421,13 +492,52 @@ class Ajax extends CI_Controller {
 			echo json_encode(array('response'=>0, 'msg'=>'Solo admin puede editar ubicacion'));
 			return;
 		}
+		$card = $this->db->query('SELECT * FROM cards WHERE id='.(int)$id_card.' LIMIT 1')->row();
+		if(!$card){
+			echo json_encode(array('response'=>0, 'msg'=>'Tarjeta no encontrada'));
+			return;
+		}
+		if($columna === 'documento_id'){
+			$id_cliente = isset($card->id_cliente) ? (int)$card->id_cliente : 0;
+			if($id_cliente <= 0){
+				$cli = $this->Main_model->ensure_cliente_for_card($card);
+				$id_cliente = $cli ? (int)$cli->id : 0;
+			}
+			if($id_cliente > 0){
+				$this->db->where('id', $id_cliente)->update('clientes', array(
+					'documento_id' => $val,
+					'updated_at' => date('Y-m-d H:i:s')
+				));
+			}
+			echo json_encode(array('response'=>1));
+			return;
+		}
 		$this->db->where('id', (int)$id_card)->update('cards', array($columna => $val));
+		$cliente_cols = array('nombre','direccion','tel','ocupacion');
+		if(in_array($columna, $cliente_cols, true)){
+			$id_cliente = isset($card->id_cliente) ? (int)$card->id_cliente : 0;
+			if($id_cliente <= 0){
+				$cli = $this->Main_model->ensure_cliente_for_card($card);
+				$id_cliente = $cli ? (int)$cli->id : 0;
+			}
+			if($id_cliente > 0){
+				$this->db->where('id', $id_cliente)->update('clientes', array(
+					$columna => $val,
+					'updated_at' => date('Y-m-d H:i:s')
+				));
+			}
+		}
 		echo json_encode(array('response'=>1));
 	}
 	public function load_card(){
 		$id_card = $this->uri->segment(3);
 		$data['card'] = $this->db->query('SELECT * FROM cards WHERE id="'.$id_card.'" LIMIT 1')->result()[0];
+		$data['cliente'] = $this->Main_model->ensure_cliente_for_card($data['card']);
+		if(!empty($data['card']->id_cliente)){
+			$data['card'] = $this->db->query('SELECT * FROM cards WHERE id="'.$id_card.'" LIMIT 1')->result()[0];
+		}
 		$data['casillas'] = $this->db->query('SELECT * FROM casillas WHERE id_card="'.$id_card.'" ORDER BY id ASC');
+		$data['cuadre_cerrado'] = $this->Main_model->is_cuadre_cerrado($data['card']->id_ventor) ? 1 : 0;
 		$this->load->view('admin/manage_card',$data);
 	}
 	public function load_view(){
@@ -787,19 +897,12 @@ class Ajax extends CI_Controller {
 	}
 
 	private function _normalize_fotos($raw){
-		$default = array('documento' => null, 'casa' => null, 'trabajo' => null);
-		$decoded = is_string($raw) ? json_decode($raw, true) : $raw;
-		if(!is_array($decoded)){ return $default; }
-		// Legacy flat array → ignore types
-		if(array_keys($decoded) === range(0, count($decoded) - 1)){
-			return $default;
-		}
-		foreach(array('documento','casa','trabajo') as $tipo){
-			if(isset($decoded[$tipo]) && $decoded[$tipo]){
-				$default[$tipo] = $decoded[$tipo];
-			}
-		}
-		return $default;
+		return $this->Main_model->normalize_fotos_json($raw);
+	}
+
+	private function _upload_present($tipo){
+		$field = 'foto_'.$tipo;
+		return isset($_FILES[$field]) && isset($_FILES[$field]['error']) && $_FILES[$field]['error'] === UPLOAD_ERR_OK;
 	}
 
 	/**

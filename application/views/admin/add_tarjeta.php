@@ -110,13 +110,13 @@
 					<span class="help-block">Pega el link de WhatsApp o Google Maps</span>
 				</div></div>
 				<div class="col-md-4"><div class="form-group">
-					<label class="control-label bold">Imagenes</label>
+					<label class="control-label bold">Imagenes <span class="font-red">*</span></label>
 					<button type="button" id="btnOpenImagenes" class="btn btn-warning bold btn-block" data-toggle="modal" data-target="#modalAddCardImages" aria-label="Abrir imagenes del cliente">
-						Imagenes
+						Imagenes (obligatorio)
 						<i class="fa fa-image" aria-hidden="true"></i>
 						<span class="badge" id="imagenesCountBadge" style="display:none;">0</span>
 					</button>
-					<span class="help-block">Documento, Casa y Trabajo</span>
+					<span class="help-block">Documento, Casa y Trabajo son requeridos</span>
 				</div></div>
 				<div class="clearfix"></div>
 				
@@ -152,6 +152,10 @@
 					</div>
 					<div class="alert alert-block alert-danger" style="display:none" id="alert_error" role="alert">
 						<h4 class="alert-heading">No se pudo crear la tarjeta</h4>
+					</div>
+					<div class="alert alert-block alert-warning" style="display:none" id="alert_docs" role="alert">
+						<h4 class="alert-heading">Faltan imagenes</h4>
+						<p>Adjunta Documento, Casa y Trabajo antes de crear el credito.</p>
 					</div>
 				</div>
 				<div class="col-md-3">

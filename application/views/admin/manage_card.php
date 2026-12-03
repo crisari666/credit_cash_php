@@ -16,17 +16,35 @@ if($casillas->num_rows() > 0){
 $n_cuotas = $card->n_cuotas;
 $location_link = isset($card->location_link) ? trim($card->location_link) : '';
 $fotos_obj = array('documento' => null, 'casa' => null, 'trabajo' => null);
-if(isset($card->fotos) && $card->fotos !== '' && $card->fotos !== null){
-	$decoded = json_decode($card->fotos, true);
+$fotos_source = isset($card->fotos) ? $card->fotos : null;
+if(!empty($cliente) && !empty($cliente->fotos)){
+	$fotos_source = $cliente->fotos;
+}
+if($fotos_source !== '' && $fotos_source !== null){
+	$decoded = json_decode($fotos_source, true);
 	if(is_array($decoded) && array_keys($decoded) !== range(0, count($decoded) - 1)){
 		foreach(array('documento','casa','trabajo') as $tipo){
 			if(!empty($decoded[$tipo])){ $fotos_obj[$tipo] = $decoded[$tipo]; }
 		}
 	}
 }
+// Prefer card typed fotos when present, fill gaps from cliente
+if(isset($card->fotos) && $card->fotos !== '' && $card->fotos !== null){
+	$decoded_card = json_decode($card->fotos, true);
+	if(is_array($decoded_card) && array_keys($decoded_card) !== range(0, count($decoded_card) - 1)){
+		foreach(array('documento','casa','trabajo') as $tipo){
+			if(!empty($decoded_card[$tipo])){ $fotos_obj[$tipo] = $decoded_card[$tipo]; }
+			elseif(empty($fotos_obj[$tipo]) && !empty($cliente) && !empty($cliente->fotos)){
+				$dc = json_decode($cliente->fotos, true);
+				if(is_array($dc) && !empty($dc[$tipo])){ $fotos_obj[$tipo] = $dc[$tipo]; }
+			}
+		}
+	}
+}
 $fotos_count = 0;
 foreach($fotos_obj as $f){ if($f){ $fotos_count++; } }
 $is_admin = isset($_SESSION['data_user']) && $_SESSION['data_user']->level === 'admin';
+if(!isset($cliente)){ $cliente = null; }
  ?>
 <?php include __DIR__.'/components/cuadre_lock_banner.php'; ?>
  <style type="text/css" media="screen">
@@ -41,53 +59,8 @@ $is_admin = isset($_SESSION['data_user']) && $_SESSION['data_user']->level === '
 	</div>
 	<div class="portlet-body">
 		<div class="row">
-			<div class="col-md-6 col-xs-6">
-				<ul class="list-group" id="inputs">
-					<li class="list-group-item" id="date"> <b style="vertical-align: top;">Fecha: </b> <span id="val" class="bold font-red"> <? echo date('y/m/d H:i',strtotime($card->date)); ?></span><span class="pull-right" id="icon" style="display: none;"><i class="fa fa-edit"></i></span></li>
-					<li class="list-group-item hidden-sm" id="edit" data-val="nombre"> <b>Nombre: </b> <span id="val"><? echo $card->nombre ?></span></li>
-					<li class="list-group-item hidden-sm" id="edit" data-val="direccion"> <b>Direccion: </b> <span id="val"><? echo $card->direccion ?></span></li>
-					<li class="list-group-item hidden-sm" id="edit" data-val="tel"> <b>Telefono: </b> <a href="tel:<? echo $card->tel ?>"> <span id="val"><? echo $card->tel ?></span></a></li>
-					<li class="list-group-item hidden-xs hidden-sm" id="edit" data-val="ocupacion"> <b>Ocupacion: </b> <span id="val"><? echo $card->ocupacion ?></span></li>
-					<li class="list-group-item" id="userPos" data-val="latLng">
-						<b>Ubicacion: </b>
-						<span style="display:inline-flex; gap:8px; flex-wrap:wrap; align-items:center; margin-left:4px;">
-							<?php if ($location_link !== ''): ?>
-								<a id="btnOpenLocationLink" class="btn btn-success btn-xs" href="<? echo htmlspecialchars($location_link, ENT_QUOTES, 'UTF-8'); ?>" target="_blank" rel="noopener noreferrer" title="Abrir ubicacion">
-									Abrir ubicacion <i class="fa fa-external-link" aria-hidden="true"></i>
-								</a>
-							<?php else: ?>
-								<a id="btnOpenLocationLink" class="btn btn-success btn-xs" href="#" target="_blank" rel="noopener noreferrer" title="Abrir ubicacion" style="display:none;">
-									Abrir ubicacion <i class="fa fa-external-link" aria-hidden="true"></i>
-								</a>
-							<?php endif ?>
-							<button type="button" id="showModalCardPosition" class="btn btn-info btn-xs" data-lat="<?echo $card->lat?>" data-lng="<?echo $card->lng?>" aria-label="Ver mapa">
-								Mapa <i class="fa fa-map-marker" aria-hidden="true"></i>
-							</button>
-							<?php if ($is_admin): ?>
-							<button type="button" id="btnEditLocationLink" class="btn btn-default btn-xs" aria-label="Editar link de ubicacion" data-toggle="modal" data-target="#modalEditLocationLink">
-								Editar link <i class="fa fa-pencil" aria-hidden="true"></i>
-							</button>
-							<?php endif ?>
-							<button type="button" id="btnShowCardPhotos" class="btn btn-warning btn-xs" aria-label="Ver fotos del cliente" data-toggle="modal" data-target="#modalCardPhotos">
-								Fotos <i class="fa fa-image" aria-hidden="true"></i>
-								<span class="badge" id="fotosCountBadge" <?php if ($fotos_count === 0): ?>style="display:none;"<?php endif ?>><? echo $fotos_count; ?></span>
-							</button>
-						</span>
-						<input type="hidden" id="cardLocationLink" value="<? echo htmlspecialchars($location_link, ENT_QUOTES, 'UTF-8'); ?>">
-					</li>
-					<li class="list-group-item"> <b>Prestamo: </b> <? echo $card->prestamo; ?> <i class="fa fa-angle-double-right"></i><br>  <b>Total:</b> <? echo $card->total ?></li>
-				</ul>
-			</div>
-			<div class="col-md-6 col-xs-6">
-				<ul class="list-group">
-					<li class="list-group-item"> <b>Diario:</b> <? echo $card->pago_diario ?></li>
-					<li class="list-group-item"> <b>Nro Cuotas:</b> <? echo $n_cuotas; ?></li>
-					<li class="list-group-item"> <b>Abonos:</b> <? echo $total_abonos; ?></li>
-					<li class="list-group-item"> <b>N° Cuota:</b> <? echo $n_abono; ?></li>
-					<li class="list-group-item"> <b>Saldo:</b> <? echo $pendiente ?></li>
-					<li class="list-group-item"> <b>Cuotas Restantes:</b> <? echo $restantes ?></li>
-				</ul>
-			</div>
+			<?php include __DIR__.'/components/manage_card_cliente.php'; ?>
+			<?php include __DIR__.'/components/manage_card_credito.php'; ?>
 		</div>
 	</div>
 </div>
@@ -170,6 +143,7 @@ $is_admin = isset($_SESSION['data_user']) && $_SESSION['data_user']->level === '
 <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyB42KE_SyTx0mvEWe1Z4EU9ramLWn4JBF4&v=weekly" defer></script>
 <script type="text/javascript">
 	var id_card = '<? echo $this->uri->segment(3); ?>';
+	if(!id_card){ id_card = '<? echo isset($card->id) ? (int)$card->id : 0; ?>'; }
 	var cardFotos = <? echo json_encode($fotos_obj); ?>;
 	var imgClientBase = '<? echo base_url(); ?>assets/imgClient/';
 	var canEditLocation = <? echo $is_admin ? 'true' : 'false'; ?>;

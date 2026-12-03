@@ -52,7 +52,7 @@ function save_date(){
 	})
 }
 function save_input(){
-	$('li#edit').on('click','#confirm',function(){
+	$('#inputs').on('click','#confirm',function(){
 		var li = $(this).closest('li');
 		var val = $(li).find('input').val();
 		var columna = $(li).attr('data-val');
@@ -67,6 +67,9 @@ function save_input(){
 			},
 			success: function(r){
 				if(r['response'] == 1){
+					if(columna === 'tel'){
+						$(li).find('#val').closest('a').attr('href', 'tel:'+val);
+					}
 					$(li).find('#val').html(val);
 				}
 					console.log(r);

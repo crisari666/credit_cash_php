@@ -187,6 +187,10 @@ class Admin extends CI_Controller {
 	public function manage_card(){
 		$id_card = $this->uri->segment(3);
 		$data['card'] = $this->db->query('SELECT * FROM cards WHERE id="'.$id_card.'" LIMIT 1')->result()[0];
+		$data['cliente'] = $this->Main_model->ensure_cliente_for_card($data['card']);
+		if(!empty($data['card']->id_cliente)){
+			$data['card'] = $this->db->query('SELECT * FROM cards WHERE id="'.$id_card.'" LIMIT 1')->result()[0];
+		}
 		$data['casillas'] = $this->db->query('SELECT * FROM casillas WHERE id_card="'.$id_card.'" ORDER BY id ASC');
 		$data['clientes'] = $this->Main_model->list_cards();
 		$data['ventors'] = $this->Main_model->list_clientes();

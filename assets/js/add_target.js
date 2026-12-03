@@ -2,6 +2,7 @@ var porcent;
 var enable = 0;
 var typedFotos = { documento: null, casa: null, trabajo: null };
 var typedFotoUrls = { documento: null, casa: null, trabajo: null };
+var clienteFotosFlags = { documento: 0, casa: 0, trabajo: 0 };
 $(document).ready(function(){
 	change_val();
 	add_target();
@@ -29,9 +30,29 @@ function setupClienteAutocomplete(){
 			if (ui.item.direccion) $('#direccion').val(ui.item.direccion);
 			if (ui.item.ocupacion) $('#ocupacion').val(ui.item.ocupacion);
 			if (ui.item.documento_id) $('#documento_id').val(ui.item.documento_id);
+			clienteFotosFlags = {
+				documento: (ui.item.fotos && ui.item.fotos.documento) ? 1 : 0,
+				casa: (ui.item.fotos && ui.item.fotos.casa) ? 1 : 0,
+				trabajo: (ui.item.fotos && ui.item.fotos.trabajo) ? 1 : 0
+			};
+			updateImagenesBadge();
 			return false;
 		}
 	});
+	$('#name').on('input', function(){
+		if (!$('#id_cliente').val()) {
+			clienteFotosFlags = { documento: 0, casa: 0, trabajo: 0 };
+		}
+	});
+}
+function docsCompletos(){
+	var ok = true;
+	['documento','casa','trabajo'].forEach(function(tipo){
+		if (!typedFotos[tipo] && !clienteFotosFlags[tipo]) {
+			ok = false;
+		}
+	});
+	return ok;
 }
 	function setupStackedModals(){
 		$(document).on('show.bs.modal', '.modal', function(){
@@ -47,6 +68,12 @@ function setupClienteAutocomplete(){
 			event.preventDefault();
 			if (window.CuadreLock && !window.CuadreLock.guardAction()) return;
 			$('#alert_error').hide();
+			$('#alert_docs').hide();
+			if (!docsCompletos()) {
+				$('#alert_docs').show();
+				$('#modalAddCardImages').modal('show');
+				return;
+			}
 			var fd = new FormData();
 			fd.append('fecha', $('input#fecha').val());
 			fd.append('name', $('#name').val());
@@ -82,6 +109,11 @@ function setupClienteAutocomplete(){
 				success: function(r){
 					$('#btn_submit').prop('disabled',false).attr('aria-busy','false');
 					if (window.CuadreLock && window.CuadreLock.handleAjaxError(r)) return;
+					if(r && r.error === 'docs_requeridos'){
+						$('#alert_docs').show();
+						$('#modalAddCardImages').modal('show');
+						return;
+					}
 					if(r == '1' || (r && r.response != undefined && r.response == '1')){
 						$('#alert_success').show();
 						if(level == 'admin'){
@@ -103,7 +135,9 @@ function setupClienteAutocomplete(){
 	}
 	function updateImagenesBadge(){
 		var n = 0;
-		['documento','casa','trabajo'].forEach(function(t){ if(typedFotos[t]){ n++; } });
+		['documento','casa','trabajo'].forEach(function(t){
+			if(typedFotos[t] || clienteFotosFlags[t]){ n++; }
+		});
 		var $badge = $('#imagenesCountBadge');
 		if(n > 0){ $badge.text(n).show(); } else { $badge.hide().text('0'); }
 	}

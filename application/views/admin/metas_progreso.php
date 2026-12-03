@@ -7,6 +7,7 @@ if ($selected_user_id <= 0 && !empty($ventors)) {
 	$selected_user_id = (int)$ventors[0]->id;
 }
 ?>
+<link href="<? echo base_url(); ?>assets/css/metas_progreso.css?<? echo strtotime(date('Y-m-d H:i:s')); ?>" rel="stylesheet" type="text/css"/>
 <div class="row" style="margin-bottom:16px;">
 	<div class="col-md-4 col-sm-6 col-xs-12">
 		<div class="form-group" style="margin-bottom:0;">
@@ -38,7 +39,7 @@ if ($selected_user_id <= 0 && !empty($ventors)) {
 			</div>
 			<div class="portlet-body">
 				<p class="bold" id="kpi_meta_clientes" style="margin-top:0;">—</p>
-				<div id="chart_meta_clientes" style="min-height:280px;"></div>
+				<div id="chart_meta_clientes"></div>
 				<p class="text-muted" id="empty_meta_clientes" style="display:none;">Sin datos en este periodo. Sigue cobrando.</p>
 			</div>
 		</div>
@@ -50,7 +51,7 @@ if ($selected_user_id <= 0 && !empty($ventors)) {
 			</div>
 			<div class="portlet-body">
 				<p class="bold" id="kpi_meta_prestamos" style="margin-top:0;">—</p>
-				<div id="chart_meta_prestamos" style="min-height:280px;"></div>
+				<div id="chart_meta_prestamos"></div>
 				<p class="text-muted" id="empty_meta_prestamos" style="display:none;">Sin datos en este periodo. Sigue prestando.</p>
 			</div>
 		</div>
@@ -84,8 +85,8 @@ if ($selected_user_id <= 0 && !empty($ventors)) {
 		isVentor: <? echo $is_ventor_view ? 'true' : 'false'; ?>,
 		fixedUserId: <? echo (int)$fixed_user_id; ?>,
 		modalMode: false,
-		autoOpen: false
+		autoOpen: false,
+		showHistory: true
 	};
 </script>
-<script src="<? echo base_url(); ?>assets/global/plugins/highcharts/js/highcharts.js" type="text/javascript"></script>
 <script src="<? echo base_url(); ?>assets/js/metas_progreso.js?<? echo strtotime(date('Y-m-d H:i:s')); ?>" type="text/javascript"></script>

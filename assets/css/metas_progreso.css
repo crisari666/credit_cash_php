@@ -1,0 +1,212 @@
+/* Metas milestone + progress bars (mobile-first) */
+.meta-milestone {
+  margin-top: 4px;
+}
+
+.meta-milestone-hint {
+  margin: 0 0 10px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #666;
+}
+
+.portlet.box.dark .meta-milestone-hint,
+#modal_metas_progreso .meta-milestone-hint {
+  color: #94a3b8;
+}
+
+.meta-track-label {
+  display: block;
+  margin: 0 0 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #888;
+}
+
+.portlet.box.dark .meta-track-label,
+#modal_metas_progreso .meta-track-label {
+  color: #94a3b8;
+}
+
+.meta-goals-track {
+  display: flex;
+  width: 100%;
+  height: 36px;
+  overflow: hidden;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  background: #f4f6f9;
+}
+
+.portlet.box.dark .meta-goals-track,
+#modal_metas_progreso .meta-goals-track {
+  border-color: #334155;
+  background: #1e2433;
+}
+
+.meta-goal-seg {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 2px 4px;
+  border-right: 1px solid rgba(0, 0, 0, 0.12);
+  text-align: center;
+  line-height: 1.15;
+}
+
+.meta-goal-seg:last-child {
+  border-right: none;
+}
+
+.portlet.box.dark .meta-goal-seg,
+#modal_metas_progreso .meta-goal-seg {
+  border-right-color: rgba(255, 255, 255, 0.1);
+}
+
+.meta-goal-seg.is-reached {
+  background: rgba(53, 152, 220, 0.22);
+}
+
+.meta-goal-seg.is-current {
+  background: rgba(53, 152, 220, 0.38);
+  box-shadow: inset 0 0 0 1px rgba(53, 152, 220, 0.55);
+}
+
+.meta-goal-umbral {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: #333;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.meta-goal-pts {
+  display: block;
+  font-size: 10px;
+  color: #777;
+  white-space: nowrap;
+}
+
+.portlet.box.dark .meta-goal-umbral,
+#modal_metas_progreso .meta-goal-umbral {
+  color: #f8fafc;
+}
+
+.portlet.box.dark .meta-goal-pts,
+#modal_metas_progreso .meta-goal-pts {
+  color: #94a3b8;
+}
+
+.meta-progress-wrap {
+  position: relative;
+  margin-top: 12px;
+}
+
+.meta-progress-track {
+  position: relative;
+  width: 100%;
+  height: 14px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e5e7eb;
+}
+
+.portlet.box.dark .meta-progress-track,
+#modal_metas_progreso .meta-progress-track {
+  background: #272f42;
+}
+
+.meta-progress-fill {
+  height: 100%;
+  width: 0;
+  border-radius: 999px;
+  background: #3598dc;
+  transition: width 280ms ease;
+}
+
+.meta-progress-ticks {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+
+.meta-progress-tick {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  background: rgba(15, 23, 42, 0.35);
+}
+
+.portlet.box.dark .meta-progress-tick,
+#modal_metas_progreso .meta-progress-tick {
+  background: rgba(248, 250, 252, 0.45);
+}
+
+.meta-progress-value {
+  margin: 6px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #3598dc;
+}
+
+#modal_metas_progreso .modal-dialog {
+  margin: 10px auto;
+  width: auto;
+  max-width: 96%;
+}
+
+#modal_metas_progreso .meta-card {
+  margin-bottom: 16px;
+  padding: 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #fff;
+}
+
+#modal_metas_progreso .meta-card-title {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+#modal_metas_progreso .meta-card .bold {
+  margin: 0 0 8px;
+  font-size: 13px;
+}
+
+#modal_metas_progreso .modal-footer .btn {
+  min-height: 44px;
+}
+
+@media (max-width: 767px) {
+  #modal_metas_progreso .modal-footer .btn {
+    display: block;
+    width: 100%;
+  }
+
+  .meta-goal-umbral {
+    font-size: 10px;
+  }
+
+  .meta-goal-pts {
+    font-size: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meta-progress-fill {
+    transition: none;
+  }
+}

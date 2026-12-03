@@ -11,9 +11,10 @@ class Cuadre extends REST_Controller {
     $idVentor =  $this->input->post('id_ventor');
 		$hoy = date('Y-m-d 00:00:00');
 		$cuadre = $this->db->query('SELECT * FROM cuadre WHERE id_user="'.$idVentor.'" AND date>="'.$hoy.'"')->result();
-    $response = array('available' => 0);
-    if(count($cuadre) > 0 && $cuadre[0]-> status == '1'){
-      $response['available'] = 1;
+    // available=1 means movements ARE allowed (cuadre open or missing)
+    $response = array('available' => 1);
+    if(count($cuadre) > 0 && (string)$cuadre[0]->status === '1'){
+      $response['available'] = 0;
     }
     $this->response($response, REST_Controller::HTTP_OK);
   }

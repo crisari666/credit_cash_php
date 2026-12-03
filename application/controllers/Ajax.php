@@ -6,11 +6,27 @@ class Ajax extends CI_Controller {
 	public function __construct(){
 		parent::__construct();
 		$this->load->model('Main_model');
+		$this->load->library('Goals');
 	}
+
+	/**
+	 * Block money mutations when today's cuadre is confirmed.
+	 * @return bool true if blocked (response already sent)
+	 */
+	private function _block_if_cuadre_cerrado($id_ventor, $fecha = null){
+		if($this->Main_model->is_cuadre_cerrado($id_ventor, $fecha)){
+			header('Content-Type: application/json');
+			echo json_encode(array('ok' => 0, 'error' => 'cuadre_cerrado', 'msg' => 'Cuadre cerrado: no se permiten movimientos'));
+			return true;
+		}
+		return false;
+	}
+
 	public function add_aporte_capital(){
 		$fecha = $_POST['fecha'];
 		$id_ventor = $_POST['id_user'];
 		$monto = $_POST['monto'];
+		if($this->_block_if_cuadre_cerrado($id_ventor, $fecha)){ return; }
 		$sql = $this->db->query('SELECT * FROM aporte_capital WHERE fecha="'.$fecha.'" AND id_user="'.$id_ventor.'"');
 		if($sql->num_rows() == 0){
 			$this->db->query('INSERT INTO aporte_capital (fecha,id_user,monto) VALUES ("'.$fecha.'","'.$id_ventor.'","'.$monto.'")');
@@ -21,7 +37,7 @@ class Ajax extends CI_Controller {
 			$this->db->query('UPDATE aporte_capital SET monto="'.$monto.'" WHERE fecha="'.$fecha.'" AND id_user="'.$id_ventor.'"');
 		}
 		$fecha2 = $_POST['fecha'].' 00:00:00';
-		$sql2 = $this->db->query('SELECT * FROM cuadre WHERE id_user="'.$id_ventor.'" AND date>="'.$fecha2.'"');
+		$sql2 = $this->db->query('SELECT * FROM cuadre WHERE id_user="'.$id_ventor.'" AND date>="'.$fecha2.'" AND status<>"1"');
 		foreach ($sql2->result() as $key => $c) {
 			$ci = (int)$c->ci+(int)$diferencia;
 			$caja = (int)$c->caja+(int)$diferencia;
@@ -57,12 +73,11 @@ class Ajax extends CI_Controller {
 		if($card->num_rows() > 0){
 			$fecha = date('Y-m-d H:i:s');
 			$card = $card->result()[0];
-			$abonos = $card->abono;
+			if($this->_block_if_cuadre_cerrado($card->id_ventor)){ return; }
 			$pagos = $card->casillas;
 			$n_cuotas = $card->n_cuotas;
 			$monto = $_POST['abono'];
 			$prestamo = $card->total;
-			$saldo_pendinte = $card->saldo_pendiente;
 			$info = (object)array('fecha'=>$fecha, 'val'=>$monto);
 			$hoy = date('Y-m-d');
 			$last_pago = explode(' ', $card->last_pay)[0];
@@ -84,8 +99,31 @@ class Ajax extends CI_Controller {
 			$cuotas_restantes = $n_cuotas - count($array);
 			$casillas = $this->db->escape(json_encode($array));
 			$this->db->query('UPDATE cards SET last_pay="'.$fecha.'",casillas='.$casillas.',cuotas_restantes="'.$cuotas_restantes.'",val_last_pay="'.$last_pago.'",saldo_pendiente="'.$saldo_pendiente.'" WHERE id="'.$id.'"');
+			if (isset($this->goals)) { $this->goals->evaluate_for_user($id_user); }
 			$data['saldo_pendiente'] = $saldo_pendiente;
 			$data['last_pay'] = $last_pago;
+			$data['ok'] = 1;
+			if((float)$saldo_pendiente <= 0){
+				$data['renewal_available'] = 1;
+				$data['id_cliente'] = isset($card->id_cliente) ? (int)$card->id_cliente : 0;
+				$data['id_card'] = (int)$id;
+				$data['card'] = array(
+					'nombre' => $card->nombre,
+					'direccion' => $card->direccion,
+					'tel' => $card->tel,
+					'ocupacion' => $card->ocupacion,
+					'prestamo' => $card->prestamo,
+					'total' => $card->total,
+					'pago_diario' => $card->pago_diario,
+					'n_cuotas' => $card->n_cuotas,
+					'id_ventor' => $card->id_ventor,
+					'lat' => $card->lat,
+					'lng' => $card->lng,
+					'location_link' => isset($card->location_link) ? $card->location_link : ''
+				);
+			} else {
+				$data['renewal_available'] = 0;
+			}
 			echo json_encode($data);
 		}
 	}
@@ -98,24 +136,49 @@ class Ajax extends CI_Controller {
 	}
 	public function add_gasto(){
 		ini_set('memory_limit', '8M');
-		$level = $_SESSION['data_user']->level;
 		$fecha = date('Y-m-d H:i:s');
 		$title = (string)$_POST['nombre'];
 		$valor = $_POST['monto'];
 		$descr = (string)$_POST['descripcion'];
 		$id_user =  $_POST['id_user']== 0? $_SESSION['data_user']->id: $_POST['id_user'];
+		if($this->_block_if_cuadre_cerrado($id_user)){ return; }
 		$this->db->query('INSERT INTO gastos(nombre, monto, fecha, descripcion, id_user) VALUES ("'.$title.'","'.$valor.'","'.$fecha.'","'.$descr.'","'.$id_user.'")');
 		$sql = $this->db->query('SELECT * FROM gastos ORDER BY id DESC LIMIT 1');
 		echo json_encode($sql->result());
 	}
 	public function autocomplete(){
-		$val = $_POST['term'];
-		$sql = $this->db->query('SELECT nombre, id FROM clientes WHERE nombre LIKE "%'.$val.'%"');
+		$val = isset($_POST['term']) ? $_POST['term'] : '';
+		$rows = $this->Main_model->list_borrowers($val);
 		$array = [];
-		foreach ($sql->result() as $key => $v) {
-			$array[] = array('label'=>$v->nombre,'value'=>$v->id);
+		foreach ($rows as $v) {
+			$label = $v->nombre;
+			if(!empty($v->documento_id)){ $label .= ' ('.$v->documento_id.')'; }
+			$array[] = array(
+				'label' => $label,
+				'value' => $v->id,
+				'nombre' => $v->nombre,
+				'tel' => $v->tel,
+				'direccion' => $v->direccion,
+				'ocupacion' => $v->ocupacion,
+				'documento_id' => $v->documento_id
+			);
 		}
 		echo json_encode($array);
+	}
+
+	public function save_cliente(){
+		if(!isset($_SESSION['data_user'])){
+			echo json_encode(array('ok'=>0)); return;
+		}
+		$id = $this->Main_model->upsert_cliente(array(
+			'id_cliente' => isset($_POST['id_cliente']) ? (int)$_POST['id_cliente'] : 0,
+			'nombre' => isset($_POST['nombre']) ? $_POST['nombre'] : '',
+			'direccion' => isset($_POST['direccion']) ? $_POST['direccion'] : '',
+			'tel' => isset($_POST['tel']) ? $_POST['tel'] : (isset($_POST['telefono']) ? $_POST['telefono'] : ''),
+			'ocupacion' => isset($_POST['ocupacion']) ? $_POST['ocupacion'] : '',
+			'documento_id' => isset($_POST['documento_id']) ? $_POST['documento_id'] : ''
+		));
+		echo json_encode(array('ok'=>1, 'id'=>$id));
 	}
 	public function card_to_mora(){
 		$id = $_POST['id_card'];
@@ -146,21 +209,22 @@ class Ajax extends CI_Controller {
 			$prestamos = $this->db->query('SELECT SUM(cards.prestamo) AS prestamos FROM cards WHERE (date>="'.$f1.'" AND date<="'.$f2.'") AND id_ventor="'.$id_ventor.'"')->result()[0]->prestamos;
 			$gastos = $this->db->query('SELECT SUM(monto) AS gastos FROM gastos WHERE (fecha>="'.$f1.'" AND fecha<="'.$f2.'") AND id_user="'.$id_ventor.'"')->result()[0]->gastos;
 			$ac = $this->db->query('SELECT SUM(monto) AS ac  FROM aporte_capital WHERE fecha="'.$f.'" AND id_user="'.$id_ventor.'"')->result()[0]->ac;
-			$f_ = strtotime('-1 day',strtotime($f));
-			$f_ = date('Y-m-d',$f_);
-			$f1_ = $f_.' 00:00:00';
+			$cobrados = $this->Main_model->cobrados_ventor_id($id_ventor, $f);
 			$sql2 = $this->db->query('SELECT * FROM cuadre WHERE id_user="'.$id_ventor.'" AND date<"'.$f1.'" ORDER BY date DESC LIMIT 1');
 			if($sql2->num_rows()== 1){
 				$ci = $sql2->result()[0]->caja;
 			}else {
 				$ci = 0;
 			}
+			$cuadre_row = $this->Main_model->cuadre_hoy($id_ventor, $f);
 			$array = array(
 				'ci' => (int)$ci,
 				'cobros' => (int)$cobros_dia,
 				'prestamos' => (int)$prestamos,
 				'gastos' => (int)$gastos,
-				'ac' => (int)$ac
+				'ac' => (int)$ac,
+				'cobrados' => (int)$cobrados,
+				'status' => $cuadre_row ? (int)$cuadre_row->status : 0
 				);
 			echo json_encode($array);
 		}
@@ -181,11 +245,24 @@ class Ajax extends CI_Controller {
 		}
 	}
 	public function confirmar_cuadre(){
-		$hoy = date('Y-m-d 00:00:00');
+		$hoy = date('Y-m-d');
 		$id_ = $_POST['id_ventor'];
-		$this->db->query('UPDATE cuadre SET status="1" WHERE id_user="'.$id_.'" AND date>="'.$hoy.'"');
+		$cobrados = $this->Main_model->cobrados_ventor_id($id_, $hoy);
+		$this->db->query('UPDATE cuadre SET status="1", cobrados="'.(int)$cobrados.'" WHERE id_user="'.$id_.'" AND date>="'.$hoy.' 00:00:00"');
 		echo 1;
 	}
+
+	public function reabrir_cuadre(){
+		if(!isset($_SESSION['data_user']) || $_SESSION['data_user']->level !== 'admin'){
+			echo json_encode(array('ok'=>0, 'msg'=>'Solo admin'));
+			return;
+		}
+		$id_ = (int)$_POST['id_ventor'];
+		$hoy = date('Y-m-d 00:00:00');
+		$this->db->query('UPDATE cuadre SET status="0" WHERE id_user="'.$id_.'" AND date>="'.$hoy.'"');
+		echo json_encode(array('ok'=>1));
+	}
+
 	public function crear_tarjeta(){
 		if(isset($_SESSION['data_user'])){
 
@@ -199,6 +276,10 @@ class Ajax extends CI_Controller {
 			$diario = $_POST['diario'];
 			$n_cuotas = $_POST['n_cuotas'];
 			$id_ventor = $_POST['id_ventor'];
+			if($this->_block_if_cuadre_cerrado($id_ventor)){ return; }
+			$documento_id = isset($_POST['documento_id']) ? trim($_POST['documento_id']) : '';
+			$id_cliente_in = isset($_POST['id_cliente']) ? (int)$_POST['id_cliente'] : 0;
+			$id_card_origen = isset($_POST['id_card_origen']) ? (int)$_POST['id_card_origen'] : 0;
 			$lat = isset($_POST['lat']) ? $_POST['lat'] : 'null';
 			$lng = isset($_POST['lng']) ? $_POST['lng'] : 'null';
 			$location_link = isset($_POST['location_link']) ? trim($_POST['location_link']) : '';
@@ -208,16 +289,28 @@ class Ajax extends CI_Controller {
 				$lng = $parsed['lng'];
 			}
 			$fotos_empty = json_encode(array('documento' => null, 'casa' => null, 'trabajo' => null));
+			$id_cliente = $this->Main_model->upsert_cliente(array(
+				'id_cliente' => $id_cliente_in,
+				'nombre' => $name,
+				'direccion' => $direccion,
+				'tel' => $tel,
+				'ocupacion' => $ocupacion,
+				'documento_id' => $documento_id
+			));
 			$this->db->query('INSERT INTO cards 
-				(date,nombre,direccion,ocupacion,tel,prestamo,total,pago_diario,n_cuotas,saldo_pendiente,cuotas_restantes,id_ventor,lat,lng,location_link,fotos) VALUES 
-				('.$this->db->escape($fecha).','.$this->db->escape($name).','.$this->db->escape($direccion).','.$this->db->escape($ocupacion).','.$this->db->escape($tel).','.$this->db->escape($prestamo).','.$this->db->escape($total).','.$this->db->escape($diario).','.$this->db->escape($n_cuotas).','.$this->db->escape($total).','.$this->db->escape($n_cuotas).','.$this->db->escape($id_ventor).','.$this->db->escape($lat).','.$this->db->escape($lng).','.$this->db->escape($location_link).','.$this->db->escape($fotos_empty).')
+				(date,nombre,direccion,ocupacion,tel,prestamo,total,pago_diario,n_cuotas,saldo_pendiente,cuotas_restantes,id_ventor,id_cliente,id_card_origen,lat,lng,location_link,fotos) VALUES 
+				('.$this->db->escape($fecha).','.$this->db->escape($name).','.$this->db->escape($direccion).','.$this->db->escape($ocupacion).','.$this->db->escape($tel).','.$this->db->escape($prestamo).','.$this->db->escape($total).','.$this->db->escape($diario).','.$this->db->escape($n_cuotas).','.$this->db->escape($total).','.$this->db->escape($n_cuotas).','.$this->db->escape($id_ventor).','.(int)$id_cliente.','.($id_card_origen > 0 ? (int)$id_card_origen : 'NULL').','.$this->db->escape($lat).','.$this->db->escape($lng).','.$this->db->escape($location_link).','.$this->db->escape($fotos_empty).')
 			');
 			$id = $this->db->insert_id();
 			$fotos = $this->_save_typed_card_photos($id);
 			$this->db->where('id', $id)->update('cards', array('fotos' => json_encode($fotos)));
+			$this->db->where('id', $id_cliente)->update('clientes', array('fotos' => json_encode($fotos)));
+			if (isset($this->goals)) { $this->goals->evaluate_for_user($id_ventor); }
 			$array = array(
 				'response' => 1,
+				'ok' => 1,
 				'id' => $id,
+				'id_cliente' => $id_cliente,
 				'fotos' => $fotos
 			);
 			echo json_encode($array);
@@ -283,6 +376,11 @@ class Ajax extends CI_Controller {
 	}
 	public function delete_card(){
 		$id = $_POST['id'];
+		$card = $this->db->query('SELECT id_ventor, date FROM cards WHERE id="'.$id.'" LIMIT 1')->row();
+		if($card){
+			$fecha_card = explode(' ', $card->date)[0];
+			if($fecha_card === date('Y-m-d') && $this->_block_if_cuadre_cerrado($card->id_ventor)){ return; }
+		}
 		$this->db->query('DELETE FROM cards WHERE id="'.$id.'"');
 		$this->db->query('DELETE FROM casillas WHERE id_card="'.$id.'"');
 		echo 1;
@@ -291,6 +389,11 @@ class Ajax extends CI_Controller {
 		ini_set('memory_limit', '8M');
 		$level = $_SESSION['data_user']->level;
 		$id = $_POST['id'];
+		$gasto = $this->db->query('SELECT id_user, fecha FROM gastos WHERE id="'.$id.'" LIMIT 1')->row();
+		if($gasto){
+			$fecha_g = explode(' ', $gasto->fecha)[0];
+			if($fecha_g === date('Y-m-d') && $this->_block_if_cuadre_cerrado($gasto->id_user)){ return; }
+		}
 		if($level=='admin'){
 			$this->db->query('DELETE FROM gastos WHERE id="'.$id.'"');
 		}else{
@@ -344,11 +447,15 @@ class Ajax extends CI_Controller {
 			$data['gastos'] = $this->Main_model->gastos_ventor_id_sum($id_ventor);
 			$data['total_prestamos'] = $this->Main_model->prestamos_dia_ventor_id($id_ventor);
 			$data['caja_inicial'] = $this->Main_model->caja_inicial_ventor_id($id_ventor);
+			$data['cobrados'] = $this->Main_model->cobrados_ventor_id($id_ventor);
 			$data['caja'] = $data['caja_inicial'] + $data['recogida'] - $data['total_prestamos'] - $data['gastos']+ $data['ac'];
 			$this->Main_model->cuadre_ventor($data,$id_ventor);
-			$data['status'] = $this->db->query('SELECT status FROM cuadre WHERE id_user="'.$id_ventor.'" AND date>="'.$hoy.' 00:00:00"')->result()[0]->status;
+			$row = $this->Main_model->cuadre_hoy($id_ventor);
+			$data['status'] = $row ? $row->status : 0;
+			$data['cobrados'] = $row && isset($row->cobrados) && (string)$row->status === '1' ? (int)$row->cobrados : $data['cobrados'];
 		}else if($view=='lista'){
 			$data['clientes'] = $this->Main_model->list_cards();
+			$data['cuadre_cerrado'] = $this->Main_model->is_cuadre_cerrado($_SESSION['data_user']->id) ? 1 : 0;
 		}
 		$this->load->view('admin/'.$view,$data,false);
 	}
@@ -373,10 +480,9 @@ class Ajax extends CI_Controller {
 		$id = $_POST['id'];
 		$f = $_POST['date'];
 		$f1 = $f.' 00:00:00';
-		$f2 = $f.' 23:59:59';
 		$abono = $this->db->query('SELECT * FROM casillas WHERE id="'.$id.'"')->result()[0];
-		$val = $abono->val;
 		$id_user = $abono->id_user;
+		if($this->_block_if_cuadre_cerrado($id_user, $f)){ return; }
 		$id_card = $abono->id_card;
 		$this->db->query('DELETE FROM casillas WHERE id="'.$id.'"');
 		$total_pagos = $this->db->query('SELECT SUM(val) AS pagos FROM casillas WHERE id_card="'.$id_card.'"')->result()[0]->pagos;
@@ -395,6 +501,7 @@ class Ajax extends CI_Controller {
 		$pagos = $this->db->escape(json_encode($array));
 		$this->db->query('UPDATE cards SET val_last_pay="'.$pagos_dia.'",saldo_pendiente="'.$pendiente.'", last_pay="'.$last_pago.'",casillas="'.$pagos.'" WHERE id="'.$id_card.'"');
 		$this->_cuadre_ventor($id_user);
+		if (isset($this->goals)) { $this->goals->evaluate_for_user($id_user); }
 		echo 1;
 	}
 	public function save_edit_gasto(){
@@ -404,6 +511,11 @@ class Ajax extends CI_Controller {
 			$valor = $_POST['monto'];
 			$descr = (string)$_POST['descripcion'];
 			$id = $_POST['id'];
+			$gasto = $this->db->query('SELECT id_user, fecha FROM gastos WHERE id="'.$id.'" LIMIT 1')->row();
+			if($gasto){
+				$fecha_g = explode(' ', $gasto->fecha)[0];
+				if($fecha_g === date('Y-m-d') && $this->_block_if_cuadre_cerrado($gasto->id_user)){ return; }
+			}
 			$this->db->query('UPDATE gastos SET nombre="'.$title.'",monto="'.$valor.'",descripcion="'.$descr.'" WHERE id="'.$id.'"');
 			echo 1;
 		}
@@ -461,16 +573,180 @@ class Ajax extends CI_Controller {
 		echo 1;
 	}
 	public function update_user(){
-		$user = $this->db->escape($_POST['user']);
-		$pass = md5($_POST['password']);
-		$id = $_POST['id_user'];
-		$fecha = date('Y-m-d H:i:s');
-		if($pass != ''){
-			$this->db->query('UPDATE users SET user='.$user.', password="'.$pass.'" WHERE id="'.$id.'"');
-		}else {
-			$this->db->query('UPDATE users SET user='.$user.' WHERE id="'.$id.'"');
+		if(!isset($_SESSION['data_user']) || $_SESSION['data_user']->level !== 'admin'){
+			echo json_encode(array('ok'=>0)); return;
 		}
+		$user = $this->db->escape($_POST['user']);
+		$pass = isset($_POST['password']) ? md5($_POST['password']) : '';
+		$id = $_POST['id_user'];
+		$location_exempt = isset($_POST['location_exempt']) ? (int)$_POST['location_exempt'] : null;
+		$set = 'user='.$user;
+		if($pass != '' && isset($_POST['password']) && $_POST['password'] !== ''){
+			$set .= ', password="'.$pass.'"';
+		}
+		if($location_exempt !== null){
+			$set .= ', location_exempt="'.(int)$location_exempt.'"';
+		}
+		$this->db->query('UPDATE users SET '.$set.' WHERE id="'.$id.'"');
 		echo 1;
+	}
+
+	public function movimientos_dia(){
+		if(!isset($_SESSION['data_user']) || $_SESSION['data_user']->level !== 'admin'){
+			echo json_encode(array('ok'=>0)); return;
+		}
+		$id_user = (int)$_POST['id_user'];
+		$fecha = isset($_POST['fecha']) ? $_POST['fecha'] : date('Y-m-d');
+		$items = $this->Main_model->movimientos_dia($id_user, $fecha);
+		echo json_encode(array('ok'=>1, 'items'=>$items));
+	}
+
+	public function ping_location(){
+		if(!isset($_SESSION['data_user']) || $_SESSION['data_user']->level !== 'ventor'){
+			echo json_encode(array('ok'=>0)); return;
+		}
+		$user = $this->Main_model->user($_SESSION['data_user']->id);
+		if(!empty($user->location_exempt)){
+			echo json_encode(array('ok'=>1, 'exempt'=>1)); return;
+		}
+		$lat = isset($_POST['lat']) ? (float)$_POST['lat'] : 0;
+		$lng = isset($_POST['lng']) ? (float)$_POST['lng'] : 0;
+		$accuracy = isset($_POST['accuracy']) ? (float)$_POST['accuracy'] : null;
+		if($lat == 0 && $lng == 0){
+			echo json_encode(array('ok'=>0, 'msg'=>'coords')); return;
+		}
+		$now = date('Y-m-d H:i:s');
+		$this->db->query(
+			'INSERT INTO user_locations (id_user,lat,lng,accuracy,created_at) VALUES ('.
+			(int)$_SESSION['data_user']->id.','.$lat.','.$lng.','.($accuracy !== null ? $accuracy : 'NULL').','.$this->db->escape($now).')'
+		);
+		echo json_encode(array('ok'=>1));
+	}
+
+	public function location_status(){
+		if(!isset($_SESSION['data_user'])){
+			echo json_encode(array('ok'=>0)); return;
+		}
+		$user = $this->Main_model->user($_SESSION['data_user']->id);
+		echo json_encode(array(
+			'ok' => 1,
+			'level' => $user->level,
+			'exempt' => !empty($user->location_exempt) ? 1 : 0,
+			'required' => ($user->level === 'ventor' && empty($user->location_exempt)) ? 1 : 0
+		));
+	}
+
+	public function ubicaciones_historial(){
+		if(!isset($_SESSION['data_user']) || $_SESSION['data_user']->level !== 'admin'){
+			echo json_encode(array('ok'=>0)); return;
+		}
+		$id_user = (int)$_POST['id_user'];
+		$fecha = isset($_POST['fecha']) ? $_POST['fecha'] : date('Y-m-d');
+		$f1 = $fecha.' 00:00:00';
+		$f2 = $fecha.' 23:59:59';
+		$rows = $this->db->query(
+			'SELECT lat, lng, accuracy, created_at FROM user_locations
+			 WHERE id_user='.$id_user.' AND created_at>="'.$f1.'" AND created_at<="'.$f2.'"
+			 ORDER BY created_at ASC'
+		)->result();
+		echo json_encode(array('ok'=>1, 'points'=>$rows));
+	}
+
+	public function save_periodo(){
+		if(!isset($_SESSION['data_user']) || $_SESSION['data_user']->level !== 'admin'){
+			echo json_encode(array('ok'=>0)); return;
+		}
+		$id = isset($_POST['id']) ? (int)$_POST['id'] : 0;
+		$nombre = trim($_POST['nombre']);
+		$fecha_inicio = $_POST['fecha_inicio'];
+		$fecha_fin = $_POST['fecha_fin'];
+		$status = isset($_POST['status']) ? (int)$_POST['status'] : 1;
+		$now = date('Y-m-d H:i:s');
+		if($id > 0){
+			$this->db->query(
+				'UPDATE periodos SET nombre='.$this->db->escape($nombre).', fecha_inicio='.$this->db->escape($fecha_inicio).
+				', fecha_fin='.$this->db->escape($fecha_fin).', status='.$status.' WHERE id='.$id
+			);
+		} else {
+			$this->db->query(
+				'INSERT INTO periodos (nombre,fecha_inicio,fecha_fin,status,created_at) VALUES ('.
+				$this->db->escape($nombre).','.$this->db->escape($fecha_inicio).','.$this->db->escape($fecha_fin).','.$status.','.$this->db->escape($now).')'
+			);
+			$id = $this->db->insert_id();
+		}
+		echo json_encode(array('ok'=>1, 'id'=>$id));
+	}
+
+	public function delete_periodo(){
+		if(!isset($_SESSION['data_user']) || $_SESSION['data_user']->level !== 'admin'){
+			echo json_encode(array('ok'=>0)); return;
+		}
+		$id = (int)$_POST['id'];
+		$this->db->query('DELETE FROM periodos WHERE id='.$id);
+		echo json_encode(array('ok'=>1));
+	}
+
+	public function save_metas(){
+		if(!isset($_SESSION['data_user']) || $_SESSION['data_user']->level !== 'admin'){
+			echo json_encode(array('ok'=>0)); return;
+		}
+		$tipo = $_POST['tipo'];
+		$nombre = isset($_POST['nombre']) ? $_POST['nombre'] : $tipo;
+		$niveles = isset($_POST['niveles']) ? $_POST['niveles'] : array();
+		if(is_string($niveles)){
+			$niveles = json_decode($niveles, true);
+		}
+		if(!is_array($niveles)){ $niveles = array(); }
+		$meta = $this->db->query('SELECT * FROM metas WHERE tipo='.$this->db->escape($tipo).' LIMIT 1')->row();
+		$now = date('Y-m-d H:i:s');
+		if(!$meta){
+			$this->db->query(
+				'INSERT INTO metas (tipo,nombre,activo,created_at) VALUES ('.
+				$this->db->escape($tipo).','.$this->db->escape($nombre).',1,'.$this->db->escape($now).')'
+			);
+			$id_meta = $this->db->insert_id();
+		} else {
+			$id_meta = (int)$meta->id;
+			$this->db->query('UPDATE metas SET nombre='.$this->db->escape($nombre).', activo=1 WHERE id='.$id_meta);
+			$this->db->query('DELETE FROM meta_niveles WHERE id_meta='.$id_meta);
+		}
+		$orden = 0;
+		foreach($niveles as $n){
+			$umbral = isset($n['umbral']) ? (float)$n['umbral'] : 0;
+			$puntos = isset($n['puntos']) ? (int)$n['puntos'] : 0;
+			$this->db->query(
+				'INSERT INTO meta_niveles (id_meta,umbral,puntos,orden) VALUES ('.$id_meta.','.$umbral.','.$puntos.','.$orden.')'
+			);
+			$orden++;
+		}
+		echo json_encode(array('ok'=>1, 'id_meta'=>$id_meta));
+	}
+
+	public function metas_progreso_data(){
+		if(!isset($_SESSION['data_user']) || $_SESSION['data_user']->level !== 'admin'){
+			echo json_encode(array('ok'=>0)); return;
+		}
+		$tipo = isset($_POST['tipo']) ? $_POST['tipo'] : 'clientes_dia';
+		$id_user = isset($_POST['id_user']) ? (int)$_POST['id_user'] : 0;
+		$meta = $this->db->query('SELECT * FROM metas WHERE tipo='.$this->db->escape($tipo).' LIMIT 1')->row();
+		if(!$meta){
+			echo json_encode(array('ok'=>1, 'series'=>array(), 'rows'=>array())); return;
+		}
+		$q = 'SELECT mp.*, u.user FROM meta_puntos mp INNER JOIN users u ON u.id=mp.id_user WHERE mp.id_meta='.(int)$meta->id;
+		if($id_user > 0){ $q .= ' AND mp.id_user='.$id_user; }
+		$q .= ' ORDER BY mp.periodo_key DESC LIMIT 60';
+		$rows = $this->db->query($q)->result();
+		$series = array();
+		foreach(array_reverse($rows) as $r){
+			$series[] = array('key'=>$r->periodo_key, 'user'=>$r->user, 'valor'=>(float)$r->valor_alcanzado, 'puntos'=>(int)$r->puntos);
+		}
+		echo json_encode(array('ok'=>1, 'meta'=>$meta, 'series'=>$series, 'rows'=>$rows));
+	}
+
+	public function check_cuadre_status(){
+		$id_ventor = isset($_POST['id_ventor']) ? (int)$_POST['id_ventor'] : (int)$_SESSION['data_user']->id;
+		$cerrado = $this->Main_model->is_cuadre_cerrado($id_ventor) ? 1 : 0;
+		echo json_encode(array('ok'=>1, 'cerrado'=>$cerrado));
 	}
 
 	//Meotodos funcionales de ajax
@@ -482,6 +758,7 @@ class Ajax extends CI_Controller {
 		$data['gastos'] = $this->Main_model->gastos_ventor_id_sum($id_ventor);
 		$data['total_prestamos'] = $this->Main_model->prestamos_dia_ventor_id($id_ventor);
 		$data['caja_inicial'] = $this->Main_model->caja_inicial_ventor_id($id_ventor);
+		$data['cobrados'] = $this->Main_model->cobrados_ventor_id($id_ventor);
 		$data['caja'] = $data['caja_inicial'] + $data['recogida'] - $data['total_prestamos'] - $data['gastos'];
 		$this->Main_model->cuadre_ventor($data,$id_ventor);
 	}

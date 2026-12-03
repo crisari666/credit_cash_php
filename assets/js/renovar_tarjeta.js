@@ -65,9 +65,22 @@
     });
   }
 
+  function setClienteLocked(linked) {
+    var $modal = $('#renovar_tarjeta_modal');
+    var $fields = $('#renovar_nombre, #renovar_tel, #renovar_documento, #renovar_direccion, #renovar_ocupacion');
+    $fields.prop('readonly', !!linked);
+    $modal.toggleClass('renovar-cliente-locked', !!linked);
+    if (linked) {
+      $('#renovar_locked_nombre').text($('#renovar_nombre').val() || '—');
+      $('#renovar_locked_tel').text($('#renovar_tel').val() || 'Sin telefono');
+    }
+  }
+
   window.openRenovacionModal = function (payload) {
     var card = payload.card || {};
-    $('#renovar_id_cliente').val(payload.id_cliente || 0);
+    var idCliente = parseInt(payload.id_cliente, 10) || 0;
+    var linked = idCliente > 0;
+    $('#renovar_id_cliente').val(idCliente);
     $('#renovar_id_card_origen').val(payload.id_card || 0);
     $('#renovar_id_ventor').val(card.id_ventor || (typeof id_user !== 'undefined' ? id_user : '') || '');
     $('#renovar_nombre').val(card.nombre || '');
@@ -79,13 +92,18 @@
     $('#renovar_tel').val(card.tel || '');
     $('#renovar_direccion').val(card.direccion || '');
     $('#renovar_ocupacion').val(card.ocupacion || '');
+    setClienteLocked(linked);
     $('#btn_confirmar_renovacion').prop('disabled', true);
 
     if (payload.fotos || payload.fotos_ok) {
       applyFotosPayload(payload.fotos || null, payload.fotos_ok == 1);
       $('#renovar_tarjeta_modal').modal('show');
     } else {
-      loadClienteFotos(payload.id_cliente || 0, function () {
+      loadClienteFotos(idCliente, function () {
+        // Refresh locked labels after documento hydrate
+        if (linked) {
+          setClienteLocked(true);
+        }
         $('#renovar_tarjeta_modal').modal('show');
       });
     }

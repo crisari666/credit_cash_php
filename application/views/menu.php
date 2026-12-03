@@ -55,6 +55,24 @@
 									<li class=" ">
 										<a href="<? echo base_url().$level; ?>/list_ventors" class="nav-link"><i class="fa fa-list-ol"></i> Lista Funcionarios</a>
 									</li>
+									<li class=" ">
+										<a href="<? echo base_url().$level; ?>/add_customer" class="nav-link"><i class="fa fa-user"></i> Añadir Cliente</a>
+									</li>
+									<li class=" ">
+										<a href="<? echo base_url().$level; ?>/list_borrowers" class="nav-link"><i class="fa fa-users"></i> Lista Clientes</a>
+									</li>
+								</ul>
+							</li>
+							<li class="menu-dropdown classic-menu-dropdown">
+								<a href="<? echo base_url(); ?>admin/periodos" class="nav-link"><i class="fa fa-calendar"></i> Cortes</a>
+							</li>
+							<li class="menu-dropdown classic-menu-dropdown ">
+								<a href="javascript:;"><i class="fa fa-trophy"></i> Metas
+									<span class="arrow"></span>
+								</a>
+								<ul class="dropdown-menu pull-left">
+									<li><a href="<? echo base_url(); ?>admin/metas" class="nav-link"><i class="fa fa-cog"></i> Configurar</a></li>
+									<li><a href="<? echo base_url(); ?>admin/metas_progreso" class="nav-link"><i class="fa fa-line-chart"></i> Progreso</a></li>
 								</ul>
 							</li>
 							<?php endif ?>
@@ -91,6 +109,8 @@
 					<?php if ($level == 'admin'): ?>
 						<li class=" "><a href="<? echo base_url().$level; ?>/add_user" class="nav-link"><i class="fa fa-user-plus"></i></a></li>
 						<li class=" "><a href="<? echo base_url().$level; ?>/list_ventors" class="nav-link"><i class="fa fa-list-ol"></i></a></li>
+						<li class="" title="cortes"><a href="<? echo base_url(); ?>admin/periodos" class="nav-link"><i class="fa fa-calendar"></i></a></li>
+						<li class="" title="metas"><a href="<? echo base_url(); ?>admin/metas" class="nav-link"><i class="fa fa-trophy"></i></a></li>
 						<li class="" title="nueva tarjeta"><a href="<? echo base_url().$level; ?>/add_card" class="nav-link"><i class="fa fa-plus"></i></a></li>
 						<li class=""><a href="<? echo base_url().$level; ?>/lista_tarjetas" class="nav-link"><i class="fa fa-list"></i></a></li>
 					<?php endif ?>

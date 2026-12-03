@@ -86,6 +86,17 @@ class Ventor extends CI_Controller {
 		$data['title'] = 'Prestamos';
 		$this->load->view('index',$data);
 	}
+	public function metas_progreso(){
+		$id = (int)$_SESSION['data_user']->id;
+		$user = $this->Main_model->user($id);
+		$data['ventors'] = array($user);
+		$data['is_ventor_view'] = 1;
+		$data['fixed_user_id'] = $id;
+		$data['vista'] = 'metas_progreso';
+		$data['level'] = 'admin';
+		$data['title'] = 'Mis metas';
+		$this->load->view('index',$data);
+	}
 	public function _cuadre_ventor($id_ventor){
 		$hoy = date('Y-m-d');
 		$data['ac'] = (int)$this->db->query('SELECT SUM(monto) AS total FROM aporte_capital WHERE id_user="'.$id_ventor.'" AND fecha="'.$hoy.'"')->result()[0]->total;

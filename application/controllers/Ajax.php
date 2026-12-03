@@ -855,24 +855,91 @@ class Ajax extends CI_Controller {
 	}
 
 	public function metas_progreso_data(){
-		if(!isset($_SESSION['data_user']) || $_SESSION['data_user']->level !== 'admin'){
+		if(!isset($_SESSION['data_user'])){
 			echo json_encode(array('ok'=>0)); return;
 		}
-		$tipo = isset($_POST['tipo']) ? $_POST['tipo'] : 'clientes_dia';
+		$level = $_SESSION['data_user']->level;
+		if($level !== 'admin' && $level !== 'ventor'){
+			echo json_encode(array('ok'=>0)); return;
+		}
 		$id_user = isset($_POST['id_user']) ? (int)$_POST['id_user'] : 0;
-		$meta = $this->db->query('SELECT * FROM metas WHERE tipo='.$this->db->escape($tipo).' LIMIT 1')->row();
-		if(!$meta){
-			echo json_encode(array('ok'=>1, 'series'=>array(), 'rows'=>array())); return;
+		if($level === 'ventor'){
+			$id_user = (int)$_SESSION['data_user']->id;
 		}
-		$q = 'SELECT mp.*, u.user FROM meta_puntos mp INNER JOIN users u ON u.id=mp.id_user WHERE mp.id_meta='.(int)$meta->id;
-		if($id_user > 0){ $q .= ' AND mp.id_user='.$id_user; }
-		$q .= ' ORDER BY mp.periodo_key DESC LIMIT 60';
-		$rows = $this->db->query($q)->result();
-		$series = array();
-		foreach(array_reverse($rows) as $r){
-			$series[] = array('key'=>$r->periodo_key, 'user'=>$r->user, 'valor'=>(float)$r->valor_alcanzado, 'puntos'=>(int)$r->puntos);
+		$tipos = array('clientes_dia', 'prestamos_semana');
+		$goals = array();
+		foreach($tipos as $tipo){
+			$meta = $this->db->query(
+				'SELECT * FROM metas WHERE tipo='.$this->db->escape($tipo).' AND activo=1 LIMIT 1'
+			)->row();
+			if(!$meta){ continue; }
+			$id_meta = (int)$meta->id;
+			$niveles = $this->db->query(
+				'SELECT umbral, puntos, orden FROM meta_niveles WHERE id_meta='.$id_meta.' ORDER BY umbral ASC'
+			)->result();
+			$niveles_out = array();
+			foreach($niveles as $n){
+				$niveles_out[] = array(
+					'umbral' => (float)$n->umbral,
+					'puntos' => (int)$n->puntos,
+					'orden' => (int)$n->orden
+				);
+			}
+			$current = null;
+			$history = array();
+			if($id_user > 0){
+				$q = 'SELECT mp.*, u.user FROM meta_puntos mp INNER JOIN users u ON u.id=mp.id_user
+					WHERE mp.id_meta='.$id_meta.' AND mp.id_user='.$id_user.'
+					ORDER BY mp.periodo_key DESC LIMIT 15';
+				$rows = $this->db->query($q)->result();
+				if(!empty($rows)){
+					$top = $rows[0];
+					$current = array(
+						'periodo_key' => $top->periodo_key,
+						'valor_alcanzado' => (float)$top->valor_alcanzado,
+						'puntos' => (int)$top->puntos,
+						'user' => $top->user
+					);
+				}
+				foreach($rows as $r){
+					$history[] = array(
+						'periodo_key' => $r->periodo_key,
+						'user' => $r->user,
+						'id_user' => (int)$r->id_user,
+						'valor_alcanzado' => (float)$r->valor_alcanzado,
+						'puntos' => (int)$r->puntos
+					);
+				}
+			} else {
+				// Todos: latest row per user
+				$rows = $this->db->query(
+					'SELECT mp.*, u.user FROM meta_puntos mp
+					 INNER JOIN users u ON u.id=mp.id_user
+					 INNER JOIN (
+						SELECT id_user, MAX(periodo_key) AS pk FROM meta_puntos WHERE id_meta='.$id_meta.' GROUP BY id_user
+					 ) latest ON latest.id_user=mp.id_user AND latest.pk=mp.periodo_key
+					 WHERE mp.id_meta='.$id_meta.'
+					 ORDER BY u.user ASC'
+				)->result();
+				foreach($rows as $r){
+					$history[] = array(
+						'periodo_key' => $r->periodo_key,
+						'user' => $r->user,
+						'id_user' => (int)$r->id_user,
+						'valor_alcanzado' => (float)$r->valor_alcanzado,
+						'puntos' => (int)$r->puntos
+					);
+				}
+			}
+			$goals[] = array(
+				'tipo' => $meta->tipo,
+				'nombre' => $meta->nombre,
+				'niveles' => $niveles_out,
+				'current' => $current,
+				'history' => $history
+			);
 		}
-		echo json_encode(array('ok'=>1, 'meta'=>$meta, 'series'=>$series, 'rows'=>$rows));
+		echo json_encode(array('ok'=>1, 'id_user'=>$id_user, 'goals'=>$goals));
 	}
 
 	public function check_cuadre_status(){

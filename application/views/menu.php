@@ -95,6 +95,9 @@
 							<li class="menu-dropdown classic-menu-dropdown">
 								<a href="<? echo base_url().$level; ?>/cuadre" class="nav-link"><i class="fa fa-calculator"></i> Cuadre caja</a>
 							</li>
+							<li class="menu-dropdown classic-menu-dropdown">
+								<a href="<? echo base_url(); ?>ventor/metas_progreso" class="nav-link"><i class="fa fa-trophy"></i> Mis metas</a>
+							</li>
 							<?php endif ?>
 							<li class="menu-dropdown">
 								<a href="<? echo base_url() ?>login/logout"> <i class="fa fa-sign-out"></i> SALIR
@@ -124,6 +127,7 @@
 					<li class=""><a href="<? echo base_url().$level; ?>/prestamos" class="nav-link"><i class="fa fa-bar-chart"></i></a></li>
 					<li class=""><a href="<? echo base_url().$level; ?>/gastos" class="nav-link"><i class="fa fa-book"></i></a></li>
 					<li class=""><a href="<? echo base_url().$level; ?>/cuadre" class="nav-link"><i class="fa fa-calculator"></i></a></li>
+					<li class="" title="mis metas"><a href="<? echo base_url(); ?>ventor/metas_progreso" class="nav-link"><i class="fa fa-trophy"></i></a></li>
 					<?php endif ?>
 					<li class="menu-dropdown"><a href="<? echo base_url() ?>login/logout"> <i class="fa fa-sign-out"></i><span class="arrow"></span></a>
 					</li>

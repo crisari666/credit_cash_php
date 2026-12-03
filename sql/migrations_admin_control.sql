@@ -9,18 +9,17 @@ ALTER TABLE `users`
 ALTER TABLE `cuadre`
   ADD COLUMN `cobrados` INT NOT NULL DEFAULT 0 AFTER `ac`;
 
-ALTER TABLE `clientes`
-  ADD COLUMN `direccion` VARCHAR(500) DEFAULT NULL AFTER `nombre`,
-  ADD COLUMN `tel` VARCHAR(50) DEFAULT NULL AFTER `direccion`,
-  ADD COLUMN `ocupacion` VARCHAR(255) DEFAULT NULL AFTER `tel`,
-  ADD COLUMN `documento_id` VARCHAR(64) DEFAULT NULL AFTER `ocupacion`,
-  ADD COLUMN `fotos` TEXT DEFAULT NULL AFTER `documento_id`,
-  ADD COLUMN `created_at` DATETIME DEFAULT NULL AFTER `fotos`,
-  ADD COLUMN `updated_at` DATETIME DEFAULT NULL AFTER `created_at`;
+-- Run one-by-one; ignore Duplicate column errors on re-run
+ALTER TABLE `clientes` ADD COLUMN `direccion` VARCHAR(500) DEFAULT NULL AFTER `nombre`;
+ALTER TABLE `clientes` ADD COLUMN `tel` VARCHAR(50) DEFAULT NULL AFTER `direccion`;
+ALTER TABLE `clientes` ADD COLUMN `ocupacion` VARCHAR(255) DEFAULT NULL AFTER `tel`;
+ALTER TABLE `clientes` ADD COLUMN `documento_id` VARCHAR(64) DEFAULT NULL AFTER `ocupacion`;
+ALTER TABLE `clientes` ADD COLUMN `fotos` TEXT DEFAULT NULL AFTER `documento_id`;
+ALTER TABLE `clientes` ADD COLUMN `created_at` DATETIME DEFAULT NULL AFTER `fotos`;
+ALTER TABLE `clientes` ADD COLUMN `updated_at` DATETIME DEFAULT NULL AFTER `created_at`;
 
-ALTER TABLE `cards`
-  ADD COLUMN `id_cliente` INT UNSIGNED DEFAULT NULL AFTER `id_ventor`,
-  ADD COLUMN `id_card_origen` INT UNSIGNED DEFAULT NULL AFTER `id_cliente`;
+ALTER TABLE `cards` ADD COLUMN `id_cliente` INT UNSIGNED DEFAULT NULL AFTER `id_ventor`;
+ALTER TABLE `cards` ADD COLUMN `id_card_origen` INT UNSIGNED DEFAULT NULL AFTER `id_cliente`;
 
 CREATE TABLE IF NOT EXISTS `periodos` (
   `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,

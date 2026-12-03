@@ -8,8 +8,31 @@ $(document).ready(function(){
 	getUserPosition();
 	setupTypedFotos();
 	setupStackedModals();
+	setupClienteAutocomplete();
 	porcent = $('#porcentaje');
+	if (window.CuadreLock) { window.CuadreLock.applyUi(); }
 });
+function setupClienteAutocomplete(){
+	if (!$('#name').length || !$.fn.autocomplete) return;
+	$('#name').autocomplete({
+		minLength: 2,
+		source: function(request, response){
+			$.post(base_url + 'ajax/autocomplete', { term: request.term }, function(data){
+				try { if (typeof data === 'string') data = JSON.parse(data); } catch (e) { data = []; }
+				response(data || []);
+			});
+		},
+		select: function(event, ui){
+			$('#id_cliente').val(ui.item.value);
+			$('#name').val(ui.item.nombre || ui.item.label);
+			if (ui.item.tel) $('#tel').val(ui.item.tel);
+			if (ui.item.direccion) $('#direccion').val(ui.item.direccion);
+			if (ui.item.ocupacion) $('#ocupacion').val(ui.item.ocupacion);
+			if (ui.item.documento_id) $('#documento_id').val(ui.item.documento_id);
+			return false;
+		}
+	});
+}
 	function setupStackedModals(){
 		$(document).on('show.bs.modal', '.modal', function(){
 			var zIndex = 1040 + (10 * $('.modal:visible').length);
@@ -22,6 +45,7 @@ $(document).ready(function(){
 	function add_target(){
 		$('#form_tarjeta').on('submit',function(event){
 			event.preventDefault();
+			if (window.CuadreLock && !window.CuadreLock.guardAction()) return;
 			$('#alert_error').hide();
 			var fd = new FormData();
 			fd.append('fecha', $('input#fecha').val());
@@ -30,6 +54,8 @@ $(document).ready(function(){
 			fd.append('porcentaje', $(porcent).val());
 			fd.append('tel', $('#tel').val());
 			fd.append('ocupacion', $('#ocupacion').val());
+			fd.append('documento_id', $('#documento_id').val() || '');
+			fd.append('id_cliente', $('#id_cliente').val() || '');
 			fd.append('prestamo', $('#prestamo').val());
 			fd.append('total', $('#total_pago').val());
 			fd.append('diario', $('#diario').val());
@@ -55,6 +81,7 @@ $(document).ready(function(){
 				},
 				success: function(r){
 					$('#btn_submit').prop('disabled',false).attr('aria-busy','false');
+					if (window.CuadreLock && window.CuadreLock.handleAjaxError(r)) return;
 					if(r == '1' || (r && r.response != undefined && r.response == '1')){
 						$('#alert_success').show();
 						if(level == 'admin'){

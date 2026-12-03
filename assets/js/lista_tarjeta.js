@@ -7,6 +7,7 @@ $(document).ready(function(){
 		add_pago();
 		confirm_pago();
 		toggle_order();
+		bind_renovar();
 	//}
 	if(level == 'admin'){
 		to_mora();
@@ -52,8 +53,31 @@ $(document).ready(function(){
 			}
 		});
 	}
+	function bind_renovar(){
+		$('#body_list').on('click', '.btn-renovar-tarjeta', function(){
+			if (window.CuadreLock && !window.CuadreLock.guardAction()) return;
+			var $tr = $(this).closest('tr');
+			if (!window.openRenovacionModal) return;
+			window.openRenovacionModal({
+				id_card: $tr.data('id'),
+				id_cliente: $tr.data('cliente') || 0,
+				card: {
+					nombre: $tr.data('nombre'),
+					direccion: $tr.data('direccion'),
+					tel: $tr.data('tel'),
+					ocupacion: $tr.data('ocupacion'),
+					prestamo: $tr.data('prestamo'),
+					total: $tr.data('total'),
+					pago_diario: $tr.data('diario'),
+					n_cuotas: $tr.data('cuotas'),
+					id_ventor: $tr.data('ventor')
+				}
+			});
+		});
+	}
 	function add_pago(){
 		$('[id="add_abono"]').click(function(){
+			if (window.CuadreLock && !window.CuadreLock.guardAction()) return;
 			var tr = $(this).closest('tr');
 			var td = $(this).closest('td');
 			var max =  parseFloat($(td).attr('data-max'));
@@ -68,6 +92,7 @@ $(document).ready(function(){
 	function confirm_pago(){
 		$('#body_list').on('submit','[id="confirm_pago"]',function(event){
 			event.preventDefault();
+			if (window.CuadreLock && !window.CuadreLock.guardAction()) return;
 			var tr = $(this).closest('tr');
 			var btn = $(this).find('button');
 			var id_card = $(this).closest('tr').attr('data-id');
@@ -90,15 +115,19 @@ $(document).ready(function(){
 						$(td).html('<i class="fa fa-spin fa-spinner"></i>');
 					},
 					success: function(r){
-
+						if (window.CuadreLock && window.CuadreLock.handleAjaxError(r)) {
+							location.reload();
+							return;
+						}
 						var total_abono = parseFloat(Number(abono).toFixed(2)) + parseFloat(Number(last_pago).toFixed(2));
 						$(td).text(Number(r['last_pay']).toFixed(2));
 						$(td).attr('data-last-payment',Number(r['last_pay']).toFixed(2));
 						$(td_saldo).text(Number(r['saldo_pendiente']).toFixed(2));
 						total_pagos();
-						clearUnpaid(id_card)
-						//location.reload();
-						//console.log(r);
+						clearUnpaid(id_card);
+						if (r && r.renewal_available == 1 && window.openRenovacionModal) {
+							window.openRenovacionModal(r);
+						}
 					},
 					error: function(xhr, status, error){
 						console.log(xhr.responseText);

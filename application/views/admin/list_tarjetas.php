@@ -1,4 +1,6 @@
 
+<?php include __DIR__.'/components/cuadre_lock_banner.php'; ?>
+<?php include __DIR__.'/modals/renovar_tarjeta_modal.php'; ?>
 <script src="<? echo base_url() ?>assets/js/jquery.ui.touch-punch.min.js" type="text/javascript"></script>
 <style type="text/css" media="screen">
 	.ui-state-highlight{
@@ -89,11 +91,24 @@
 			if ($show == true): 
 				$n_++;
 				?>
-				<tr class="<? echo $bg; ?>" id="tarjeta" data-id="<? echo $c->id ?>" data-pos="<? echo $c->pos; ?>">
+				<tr class="<? echo $bg; ?>" id="tarjeta" data-id="<? echo $c->id ?>" data-pos="<? echo $c->pos; ?>"
+					data-nombre="<? echo htmlspecialchars($c->nombre, ENT_QUOTES); ?>"
+					data-direccion="<? echo htmlspecialchars($c->direccion, ENT_QUOTES); ?>"
+					data-tel="<? echo htmlspecialchars($c->tel, ENT_QUOTES); ?>"
+					data-ocupacion="<? echo htmlspecialchars($c->ocupacion, ENT_QUOTES); ?>"
+					data-prestamo="<? echo $c->prestamo; ?>"
+					data-total="<? echo $c->total; ?>"
+					data-diario="<? echo $c->pago_diario; ?>"
+					data-cuotas="<? echo $c->n_cuotas; ?>"
+					data-ventor="<? echo $c->id_ventor; ?>"
+					data-cliente="<? echo isset($c->id_cliente) ? (int)$c->id_cliente : 0; ?>">
 					<td class="<? echo $bg_; ?> text-center" style="width:15px" id="color"></td>
 					<td class="text-center" style="width:80px">
 						<div class="btn-group btn-group-justified btn-group-block btn-group-xs">
 							<a href="<? echo base_url().$_SESSION['data_user']->level; ?>/manage_card/<? echo $c->id; ?>" id="link_card" class="btn btn-xs btn-primary"><i class="fa fa-eye"></i></a>
+							<?php if ($pendiente == 0): ?>
+							<button type="button" class="btn btn-xs btn-success btn-renovar-tarjeta" title="Renovar credito"><i class="fa fa-refresh"></i></button>
+							<?php endif; ?>
 							<?php if ($level == 'admin'): ?>
 								<span class="btn btn-xs dark" id="mora" data-status="<? echo $c->status; ?>"><i class="fa fa-exclamation"></i></span>
 								<span class="btn btn-xs btn-danger" id="dele"><i class="fa fa-bomb"></i></span>
@@ -148,4 +163,6 @@
 	
 </section>
 <script src="<? echo base_url() ?>assets/global/plugins/datatables/datatables.min.js" type="text/javascript"></script>
+<script src="<? echo base_url() ?>assets/js/cuadre_lock.js?<? echo strtotime(date('Y-m-d H:i:s')); ?>" type="text/javascript"></script>
+<script src="<? echo base_url() ?>assets/js/renovar_tarjeta.js?<? echo strtotime(date('Y-m-d H:i:s')); ?>" type="text/javascript"></script>
 <script src="<? echo base_url() ?>assets/js/lista_tarjeta.js?<? echo strtotime(date('Y-m-d H:i:s')); ?>" type="text/javascript" defer></script>

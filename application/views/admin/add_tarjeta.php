@@ -1,3 +1,4 @@
+<?php include __DIR__.'/components/cuadre_lock_banner.php'; ?>
 <div class="portlet box dark">
 	<div class="portlet-title">
 		<div class="caption">
@@ -6,6 +7,7 @@
 	<div class="portlet-body">
 		<div class="row">
 			<form id="form_tarjeta" method="POST" role="form" autocomplete="off">
+				<input type="hidden" id="id_cliente" value="">
 				<div class="col-md-4"><div class="form-group">
 					<div class="input-group ui-widget">
 						<div class="input-group-addon bold bg-blue-ebonyclay bg-font-blue-ebonyclay">Fecha</div>
@@ -15,7 +17,13 @@
 				<div class="col-md-4"><div class="form-group">
 					<div class="input-group ui-widget">
 						<div class="input-group-addon bold bg-blue-ebonyclay bg-font-blue-ebonyclay">Nombre</div>
-						<input type="text" id="name" class="form-control" id="" required="true" placeholder="">
+						<input type="text" id="name" class="form-control" id="" required="true" placeholder="Buscar o escribir">
+					</div>
+				</div></div>
+				<div class="col-md-4"><div class="form-group">
+					<div class="input-group ui-widget">
+						<div class="input-group-addon bold bg-blue-ebonyclay bg-font-blue-ebonyclay">Documento</div>
+						<input type="text" id="documento_id" class="form-control" placeholder="Cedula / ID">
 					</div>
 				</div></div>
 				<div class="col-md-4"><div class="form-group">
@@ -147,7 +155,7 @@
 					</div>
 				</div>
 				<div class="col-md-3">
-					<button type="submit" id="btn_submit" class="btn btn-default font-red bold">Crear Tarjeta</button>
+					<button type="submit" id="btn_submit" class="btn btn-default font-red bold js-cuadre-lock-disable">Crear Tarjeta</button>
 				</div>
 				
 			</form>
@@ -185,4 +193,5 @@
 	});
 </script>
 <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyB42KE_SyTx0mvEWe1Z4EU9ramLWn4JBF4&v=weekly" defer></script>
+<script src="<? echo base_url() ?>assets/js/cuadre_lock.js?<? echo strtotime(date('Y-m-d H:i:s')); ?>" type="text/javascript"></script>
 <script src="<? echo base_url() ?>assets/js/add_target.js?<? echo strtotime(date('Y-m-d H:i:s')); ?>" type="text/javascript"></script>

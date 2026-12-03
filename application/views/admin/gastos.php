@@ -1,4 +1,11 @@
 <?php include __DIR__.'/components/cuadre_lock_banner.php'; ?>
+<?php if (!empty($show_admin_ventor_selector)): ?>
+<div class="row" style="margin-bottom:12px;">
+	<div class="col-md-4 col-sm-6">
+		<?php include __DIR__.'/components/admin_ventor_selector.php'; ?>
+	</div>
+</div>
+<?php endif ?>
 <div class="portlet box blue-hoki">
 	<div class="portlet-title">
 		<div class="caption"><i class="fa fa-edit"></i>Informe de Gastos </div>
@@ -108,7 +115,7 @@
 		});
 	});
 	if(level == 'admin'){
-		var id_ventor = '<? echo $this->uri->segment(3); ?>';
+		var id_ventor = '<? echo !empty($id_ventor) ? (int)$id_ventor : (int)$this->uri->segment(3); ?>';
 	}
 </script>
 <script src="<? echo base_url(); ?>assets/js/cuadre_lock.js?<? echo strtotime(date('Y-m-d H:i:s')); ?>" type="text/javascript"></script>

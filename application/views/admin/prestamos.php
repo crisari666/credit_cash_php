@@ -1,4 +1,11 @@
 <?php include __DIR__.'/components/cuadre_lock_banner.php'; ?>
+<?php if (!empty($show_admin_ventor_selector)): ?>
+<div class="row" style="margin-bottom:12px;">
+	<div class="col-md-4 col-sm-6">
+		<?php include __DIR__.'/components/admin_ventor_selector.php'; ?>
+	</div>
+</div>
+<?php endif ?>
 <div class="row">
 	<div class="col-md-3">
 		<div class="form-group">
@@ -31,7 +38,7 @@
 </div>
 <script type="text/javascript">
 	if(level == 'admin'){
-		var id_ventor = '<? echo $this->uri->segment(3); ?>';
+		var id_ventor = '<? echo !empty($id_ventor) ? (int)$id_ventor : (int)$this->uri->segment(3); ?>';
 	} else {
 		var id_ventor = '<? echo $_SESSION['data_user']->id ?>';
 	}

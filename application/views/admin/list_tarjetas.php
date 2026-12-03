@@ -10,6 +10,13 @@
 		background-color: yellow;
 	}
 </style>
+<?php if (!empty($show_admin_ventor_selector)): ?>
+<div class="row" style="margin-bottom:12px;">
+	<div class="col-md-4 col-sm-6">
+		<?php include __DIR__.'/components/admin_ventor_selector.php'; ?>
+	</div>
+</div>
+<?php endif ?>
 <div class="form-group">
 	<div class="input-group">
 		<label class="control-label">

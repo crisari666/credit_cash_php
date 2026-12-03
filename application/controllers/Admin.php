@@ -44,8 +44,9 @@ class Admin extends CI_Controller {
 		$this->load->view('index',$data);
 	}
 	public function capital(){
-		$id_ventor = $this->uri->segment(3);
-		$data['id_ventor'] = $id_ventor;
+		$ctx = $this->_admin_ventor_context('capital');
+		$id_ventor = $ctx['id_ventor'];
+		$data = $ctx;
 		$name_ventor = $this->Main_model->user_by_id($id_ventor);
 		$hoy = date('Y-m-d');
 		$f1 = $hoy.' 00:00:00';
@@ -65,7 +66,9 @@ class Admin extends CI_Controller {
 	}
 	public function cuadre(){
 		$hoy = date('Y-m-d');
-		$id_ventor = $this->uri->segment(3);
+		$ctx = $this->_admin_ventor_context('cuadre');
+		$id_ventor = $ctx['id_ventor'];
+		$data = $ctx;
 		$data['ac'] = (int)$this->db->query('SELECT SUM(monto) AS total FROM aporte_capital WHERE id_user="'.$id_ventor.'" AND fecha="'.$hoy.'"')->result()[0]->total;
 		$data['recogida'] = $this->Main_model->recogida_ventor_id($id_ventor);
 		$name_ventor = $this->Main_model->user_by_id($id_ventor);
@@ -128,14 +131,15 @@ class Admin extends CI_Controller {
 	}
 
 	public function ubicaciones(){
-		$id_ventor = (int)$this->uri->segment(3);
+		$ctx = $this->_admin_ventor_context('ubicaciones');
+		$id_ventor = $ctx['id_ventor'];
+		$data = $ctx;
 		$data['ventor'] = $this->Main_model->user($id_ventor);
-		$data['id_ventor'] = $id_ventor;
 		include FCPATH.'env.php';
 		$data['mapbox_token'] = isset($ENV_MAPBOX_TOKEN) ? $ENV_MAPBOX_TOKEN : '';
 		$data['vista'] = 'ubicaciones';
 		$data['level'] = 'admin';
-		$data['title'] = 'Ubicaciones '.$data['ventor']->user;
+		$data['title'] = 'Seguir ruta '.$data['ventor']->user;
 		$this->load->view('index',$data);
 	}
 
@@ -156,7 +160,9 @@ class Admin extends CI_Controller {
 	}
 	public function gastos(){
 		$hoy = date('Y-m-d');
-		$id_ventor = $this->uri->segment(3);
+		$ctx = $this->_admin_ventor_context('gastos');
+		$id_ventor = $ctx['id_ventor'];
+		$data = $ctx;
 		$this->_cuadre_ventor($id_ventor);
 		$name_ventor = $this->Main_model->user_by_id($id_ventor);
 		$data['gastos'] = $this->Main_model->gastos_ventor_id($hoy,$id_ventor)->result();
@@ -174,7 +180,9 @@ class Admin extends CI_Controller {
 		$this->load->view('index',$data);
 	}
 	public function lista_tarjetas(){
-		$id_ventor = $this->uri->segment(3);
+		$ctx = $this->_admin_ventor_context('lista_tarjetas');
+		$id_ventor = $ctx['id_ventor'];
+		$data = $ctx;
 		$this->_cuadre_ventor($id_ventor);
 		$data['clientes'] = $this->Main_model->list_cards_ventor($id_ventor);
 		$name_ventor = $this->Main_model->user_by_id($id_ventor);
@@ -201,7 +209,9 @@ class Admin extends CI_Controller {
 		$this->load->view('index',$data);
 	}
 	public function prestamos(){
-		$id_ventor = $this->uri->segment(3);
+		$ctx = $this->_admin_ventor_context('prestamos');
+		$id_ventor = $ctx['id_ventor'];
+		$data = $ctx;
 		$this->_cuadre_ventor($id_ventor);
 		$name_ventor = $this->Main_model->user_by_id($id_ventor);
 		$data['clientes'] = $this->Main_model->list_prestamos_ventor_id($id_ventor);
@@ -212,7 +222,9 @@ class Admin extends CI_Controller {
 		$this->load->view('index',$data);
 	}
 	public function tarjetas_terminadas(){
-		$id_ventor = $this->uri->segment(3);
+		$ctx = $this->_admin_ventor_context('tarjetas_terminadas');
+		$id_ventor = $ctx['id_ventor'];
+		$data = $ctx;
 		$this->_cuadre_ventor($id_ventor);
 		$data['clientes'] = $this->Main_model->list_cards_ventor_finish($id_ventor);
 		$name_ventor = $this->Main_model->user_by_id($id_ventor);
@@ -221,6 +233,62 @@ class Admin extends CI_Controller {
 		$data['title'] = 'Lista de Tarjetas terminadas de '.$name_ventor;
 		$this->load->view('index',$data);
 	}
+
+	/**
+	 * Ventors available in admin Funcionario selector.
+	 * @return array
+	 */
+	public function _list_ventors_for_selector(){
+		return $this->db->query(
+			'SELECT id, user, level FROM users WHERE status!="block" AND level="ventor" ORDER BY user ASC'
+		)->result();
+	}
+
+	/**
+	 * Resolve ventor id: URI → session → first ventor. Persists to SESSION.
+	 * @return int
+	 */
+	public function _resolve_admin_ventor_id(){
+		$ventors = $this->_list_ventors_for_selector();
+		$valid = array();
+		foreach($ventors as $v){
+			$valid[(int)$v->id] = true;
+		}
+		$from_uri = (int)$this->uri->segment(3);
+		if($from_uri > 0 && isset($valid[$from_uri])){
+			$_SESSION['admin_id_ventor'] = $from_uri;
+			return $from_uri;
+		}
+		$session_id = isset($_SESSION['admin_id_ventor']) ? (int)$_SESSION['admin_id_ventor'] : 0;
+		if($session_id > 0 && isset($valid[$session_id])){
+			return $session_id;
+		}
+		$first = !empty($ventors) ? (int)$ventors[0]->id : 0;
+		if($first > 0){
+			$_SESSION['admin_id_ventor'] = $first;
+		}
+		return $first;
+	}
+
+	/**
+	 * Context for ventor-scoped admin views.
+	 * @param string $action Admin method name for selector redirects
+	 * @return array
+	 */
+	public function _admin_ventor_context($action){
+		$id_ventor = $this->_resolve_admin_ventor_id();
+		if($id_ventor <= 0){
+			redirect('admin/list_ventors','refresh');
+			exit;
+		}
+		return array(
+			'id_ventor' => $id_ventor,
+			'ventors' => $this->_list_ventors_for_selector(),
+			'admin_action' => $action,
+			'show_admin_ventor_selector' => 1
+		);
+	}
+
 	public function _cuadre_ventor($id_ventor){
 		$hoy = date('Y-m-d');
 		$data['ac'] = (int)$this->db->query('SELECT SUM(monto) AS total FROM aporte_capital WHERE id_user="'.$id_ventor.'" AND fecha="'.$hoy.'"')->result()[0]->total;

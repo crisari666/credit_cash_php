@@ -1,6 +1,8 @@
 <?php 
 $uri = $this->uri->segment(3);
-if(isset($uri)){
+if(!empty($id_ventor)){
+	// from Admin::_admin_ventor_context
+} else if(isset($uri) && $uri !== ''){
 	$id_ventor = $uri;
 } else {
 	$id_ventor = $_SESSION['data_user']->id;
@@ -8,6 +10,13 @@ if(isset($uri)){
 $session_level = $_SESSION['data_user']->level;
 if (!isset($cobrados)) { $cobrados = 0; }
  ?>
+<?php if (!empty($show_admin_ventor_selector)): ?>
+<div class="row" style="margin-bottom:12px;">
+	<div class="col-md-4 col-sm-6">
+		<?php include __DIR__.'/components/admin_ventor_selector.php'; ?>
+	</div>
+</div>
+<?php endif ?>
 <div class="row">
 	<div class="col-md-4">
 		<div class="form-group">
@@ -29,6 +38,7 @@ if (!isset($cobrados)) { $cobrados = 0; }
 		<ul class="list-group" id="body_cuadre">
 			<?php if ($session_level == 'admin'){
 				$uri = $this->uri->segment(3);
+				if(!$uri && !empty($id_ventor)){ $uri = $id_ventor; }
 			}else{
 				$uri = '';
 			}

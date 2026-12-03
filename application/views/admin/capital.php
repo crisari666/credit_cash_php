@@ -1,3 +1,10 @@
+<?php if (!empty($show_admin_ventor_selector)): ?>
+<div class="row" style="margin-bottom:12px;">
+	<div class="col-md-4 col-sm-6">
+		<?php include __DIR__.'/components/admin_ventor_selector.php'; ?>
+	</div>
+</div>
+<?php endif ?>
 <div class="row">
 	<div class="col-md-12">
 		<div class="portlet box green">

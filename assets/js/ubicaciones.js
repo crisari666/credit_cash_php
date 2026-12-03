@@ -7,6 +7,16 @@
   function clearMarkers() {
     markers.forEach(function (m) { if (m.remove) m.remove(); });
     markers = [];
+    if (map && map.getLayer && map.getLayer('route')) {
+      try { map.removeLayer('route'); } catch (e) {}
+    }
+    if (map && map.getSource && map.getSource('route')) {
+      try { map.removeSource('route'); } catch (e) {}
+    }
+  }
+
+  function setEmpty(show) {
+    $('#map_ubicaciones_empty').toggle(!!show);
   }
 
   function ensureMap(center) {
@@ -31,12 +41,19 @@
       try { if (typeof res === 'string') res = JSON.parse(res); } catch (e) {}
       if (!res || !res.ok) return;
       var points = res.points || [];
-      $('#ubicaciones_count').text(points.length + ' puntos registrados');
       if (!points.length) {
         ensureMap();
         clearMarkers();
+        setEmpty(true);
+        $('#ubicaciones_count').text('0 puntos registrados. Cambia la fecha o el funcionario.');
         return;
       }
+      setEmpty(false);
+      var last = points[points.length - 1];
+      var lastAt = last && last.created_at ? last.created_at : '';
+      $('#ubicaciones_count').text(
+        points.length + ' puntos registrados' + (lastAt ? ' · ultima ' + lastAt : '')
+      );
       var first = [parseFloat(points[0].lng), parseFloat(points[0].lat)];
       ensureMap(first);
       if (!map) return;

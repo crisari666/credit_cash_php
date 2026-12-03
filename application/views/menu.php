@@ -75,6 +75,9 @@
 									<li><a href="<? echo base_url(); ?>admin/metas_progreso" class="nav-link"><i class="fa fa-line-chart"></i> Progreso</a></li>
 								</ul>
 							</li>
+							<li class="menu-dropdown classic-menu-dropdown">
+								<a href="<? echo base_url(); ?>admin/ubicaciones" class="nav-link"><i class="fa fa-map-marker"></i> GPS</a>
+							</li>
 							<?php endif ?>
 							<li class="menu-dropdown classic-menu-dropdown">
 								<a href="<? echo base_url().$level; ?>/add_card" class="nav-link"><i class="fa fa-calendar-plus-o"></i> Nueva Tarjeta</a>
@@ -111,6 +114,7 @@
 						<li class=" "><a href="<? echo base_url().$level; ?>/list_ventors" class="nav-link"><i class="fa fa-list-ol"></i></a></li>
 						<li class="" title="cortes"><a href="<? echo base_url(); ?>admin/periodos" class="nav-link"><i class="fa fa-calendar"></i></a></li>
 						<li class="" title="metas"><a href="<? echo base_url(); ?>admin/metas" class="nav-link"><i class="fa fa-trophy"></i></a></li>
+						<li class="" title="gps"><a href="<? echo base_url(); ?>admin/ubicaciones" class="nav-link"><i class="fa fa-map-marker"></i></a></li>
 						<li class="" title="nueva tarjeta"><a href="<? echo base_url().$level; ?>/add_card" class="nav-link"><i class="fa fa-plus"></i></a></li>
 						<li class=""><a href="<? echo base_url().$level; ?>/lista_tarjetas" class="nav-link"><i class="fa fa-list"></i></a></li>
 					<?php endif ?>

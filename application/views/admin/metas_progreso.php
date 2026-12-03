@@ -2,9 +2,13 @@
 $is_ventor_view = !empty($is_ventor_view);
 $fixed_user_id = isset($fixed_user_id) ? (int)$fixed_user_id : 0;
 if (!isset($ventors) || !is_array($ventors)) { $ventors = array(); }
+$selected_user_id = isset($selected_user_id) ? (int)$selected_user_id : 0;
+if ($selected_user_id <= 0 && !empty($ventors)) {
+	$selected_user_id = (int)$ventors[0]->id;
+}
 ?>
 <div class="row" style="margin-bottom:16px;">
-	<div class="col-md-4 col-sm-6">
+	<div class="col-md-4 col-sm-6 col-xs-12">
 		<div class="form-group" style="margin-bottom:0;">
 			<label for="meta_user">Funcionario</label>
 			<?php if ($is_ventor_view): ?>
@@ -15,10 +19,11 @@ if (!isset($ventors) || !is_array($ventors)) { $ventors = array(); }
 			</select>
 			<?php else: ?>
 			<select id="meta_user" class="form-control" aria-label="Seleccionar funcionario">
-				<option value="0">Todos</option>
-				<?php foreach ($ventors as $v): ?>
-				<option value="<? echo (int)$v->id; ?>"><? echo htmlspecialchars($v->user); ?></option>
-				<?php endforeach; ?>
+				<?php if (empty($ventors)): ?>
+				<option value="0">Sin funcionarios</option>
+				<?php else: foreach ($ventors as $v): ?>
+				<option value="<? echo (int)$v->id; ?>"<? echo ((int)$v->id === $selected_user_id) ? ' selected' : ''; ?>><? echo htmlspecialchars($v->user); ?></option>
+				<?php endforeach; endif; ?>
 			</select>
 			<?php endif; ?>
 		</div>
@@ -26,7 +31,7 @@ if (!isset($ventors) || !is_array($ventors)) { $ventors = array(); }
 </div>
 
 <div class="row">
-	<div class="col-md-6">
+	<div class="col-md-6 col-xs-12">
 		<div class="portlet box dark">
 			<div class="portlet-title">
 				<div class="caption" id="title_meta_clientes">Clientes cobrados / dia</div>
@@ -38,7 +43,7 @@ if (!isset($ventors) || !is_array($ventors)) { $ventors = array(); }
 			</div>
 		</div>
 	</div>
-	<div class="col-md-6">
+	<div class="col-md-6 col-xs-12">
 		<div class="portlet box dark">
 			<div class="portlet-title">
 				<div class="caption" id="title_meta_prestamos">Monto prestado / semana</div>
@@ -77,7 +82,9 @@ if (!isset($ventors) || !is_array($ventors)) { $ventors = array(); }
 <script type="text/javascript">
 	var metasProgresoConfig = {
 		isVentor: <? echo $is_ventor_view ? 'true' : 'false'; ?>,
-		fixedUserId: <? echo (int)$fixed_user_id; ?>
+		fixedUserId: <? echo (int)$fixed_user_id; ?>,
+		modalMode: false,
+		autoOpen: false
 	};
 </script>
 <script src="<? echo base_url(); ?>assets/global/plugins/highcharts/js/highcharts.js" type="text/javascript"></script>

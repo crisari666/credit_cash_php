@@ -124,6 +124,7 @@ class Admin extends CI_Controller {
 
 	public function metas_progreso(){
 		$data['ventors'] = $this->_list_ventors_for_selector();
+		$data['selected_user_id'] = $this->_resolve_admin_ventor_id();
 		$data['is_ventor_view'] = 0;
 		$data['fixed_user_id'] = 0;
 		$data['vista'] = 'metas_progreso';

@@ -3,6 +3,10 @@
 
   var charts = { clientes_dia: null, prestamos_semana: null };
 
+  function cfg() {
+    return window.metasProgresoConfig || {};
+  }
+
   function chartDomId(tipo) {
     return tipo === 'prestamos_semana' ? 'chart_meta_prestamos' : 'chart_meta_clientes';
   }
@@ -29,10 +33,17 @@
   }
 
   function selectedUserId() {
-    if (window.metasProgresoConfig && metasProgresoConfig.isVentor) {
-      return metasProgresoConfig.fixedUserId || 0;
+    if (cfg().isVentor || cfg().fixedUserId) {
+      return parseInt(cfg().fixedUserId, 10) || 0;
     }
-    return parseInt($('#meta_user').val(), 10) || 0;
+    var $sel = $('#meta_user');
+    if ($sel.length && (!$sel.val() || $sel.val() === '0')) {
+      var $first = $sel.find('option[value!="0"]').first();
+      if ($first.length) {
+        $sel.val($first.val());
+      }
+    }
+    return parseInt($sel.val(), 10) || 0;
   }
 
   function destroyChart(tipo) {
@@ -42,9 +53,15 @@
     }
   }
 
+  function destroyAllCharts() {
+    destroyChart('clientes_dia');
+    destroyChart('prestamos_semana');
+  }
+
   /** Highcharts v4.x (Metronic): use new Highcharts.Chart, not Highcharts.chart (v5+). */
   function createColumnChart(tipo, options) {
     var $chart = $('#' + chartDomId(tipo));
+    if (!$chart.length) { return; }
     if (typeof Highcharts === 'undefined' || typeof Highcharts.Chart !== 'function') {
       $chart.html('<p class="text-muted">Highcharts no disponible.</p>');
       return;
@@ -69,6 +86,8 @@
     var $empty = $('#' + emptyDomId(tipo));
     var $kpi = $('#' + kpiDomId(tipo));
     var $title = $('#' + titleDomId(tipo));
+    if (!$chart.length) { return; }
+
     if ($title.length && goal.nombre) {
       $title.text(goal.nombre);
     }
@@ -76,96 +95,83 @@
     var current = goal.current;
     var niveles = goal.niveles || [];
     var unit = unitLabel(tipo);
+    var valor = current ? (Number(current.valor_alcanzado) || 0) : 0;
+    var puntos = current ? (current.puntos || 0) : 0;
+    var periodo = current ? current.periodo_key : '—';
 
-    if (selectedUserId() > 0) {
-      if (!current) {
-        $kpi.text('Sin progreso registrado');
-        $empty.show();
-        $chart.hide();
-        destroyChart(tipo);
-        return;
-      }
-      $kpi.text(
-        'Valor: ' + formatValor(tipo, current.valor_alcanzado) + ' ' + unit +
-        ' · Puntos: ' + current.puntos +
-        ' · Periodo: ' + current.periodo_key
-      );
-      $empty.hide();
-      $chart.show();
-
-      var cats = [];
-      var data = [];
-      var valor = Number(current.valor_alcanzado) || 0;
-      niveles.forEach(function (n) {
-        var umbral = Number(n.umbral) || 0;
-        cats.push('≥' + formatValor(tipo, umbral));
-        data.push(valor >= umbral ? (Number(n.puntos) || 0) : 0);
-      });
-
-      if (!cats.length) {
-        destroyChart(tipo);
-        $empty.text('Esta meta no tiene niveles configurados.').show();
-        $chart.hide();
-        return;
-      }
-
-      createColumnChart(tipo, {
-        chart: { type: 'column' },
-        title: { text: null },
-        subtitle: { text: 'Niveles alcanzados (barra = puntos del nivel)' },
-        xAxis: { categories: cats, title: { text: 'Umbral (' + unit + ')' } },
-        yAxis: { min: 0, allowDecimals: false, title: { text: 'Puntos' } },
-        legend: { enabled: false },
-        tooltip: {
-          formatter: function () {
-            return '<b>' + this.x + '</b><br/>Puntos: ' + this.y +
-              '<br/>Valor actual: ' + formatValor(tipo, valor) + ' ' + unit;
-          }
-        },
-        series: [{ name: 'Puntos', data: data, color: '#3598dc' }],
-        credits: { enabled: false }
-      });
-      return;
-    }
-
-    // Todos: compare latest valor per user
-    var history = goal.history || [];
-    if (!history.length) {
-      $kpi.text('Sin datos de funcionarios');
-      $empty.show().text('Aun no hay progreso registrado.');
-      $chart.hide();
+    if (!niveles.length) {
       destroyChart(tipo);
+      if (current) {
+        $kpi.text(
+          'Valor: ' + formatValor(tipo, valor) + ' ' + unit +
+          ' · Puntos: ' + puntos +
+          ' · Periodo: ' + periodo
+        );
+      } else {
+        $kpi.text('Sin progreso registrado');
+      }
+      $empty.text('Esta meta no tiene niveles configurados.').show();
+      $chart.hide();
       return;
     }
-    $kpi.text('Ultimo periodo por funcionario');
+
+    if (current) {
+      $kpi.text(
+        'Valor: ' + formatValor(tipo, valor) + ' ' + unit +
+        ' · Puntos: ' + puntos +
+        ' · Periodo: ' + periodo
+      );
+    } else {
+      $kpi.text('Sin progreso registrado · Meta configurada');
+    }
+
     $empty.hide();
     $chart.show();
-    var catsU = [];
-    var vals = [];
-    history.forEach(function (h) {
-      catsU.push(h.user || ('#' + h.id_user));
-      vals.push(Number(h.valor_alcanzado) || 0);
+
+    var cats = [];
+    var metaVals = [];
+    var progVals = [];
+    niveles.forEach(function (n) {
+      var umbral = Number(n.umbral) || 0;
+      cats.push('≥' + formatValor(tipo, umbral));
+      metaVals.push(umbral);
+      progVals.push(valor);
     });
+
     createColumnChart(tipo, {
       chart: { type: 'column' },
       title: { text: null },
-      xAxis: { categories: catsU, labels: { rotation: -35 } },
-      yAxis: { min: 0, title: { text: 'Valor (' + unit + ')' } },
-      legend: { enabled: false },
+      subtitle: { text: 'Meta (umbral) vs progreso actual (' + unit + ')' },
+      xAxis: { categories: cats, title: { text: 'Nivel (' + unit + ')' } },
+      yAxis: {
+        min: 0,
+        allowDecimals: tipo === 'prestamos_semana',
+        title: { text: 'Valor (' + unit + ')' }
+      },
+      legend: { enabled: true },
       tooltip: {
+        shared: true,
         formatter: function () {
-          var h = history[this.point.index] || {};
-          return '<b>' + this.x + '</b><br/>Valor: ' + formatValor(tipo, this.y) + ' ' + unit +
-            '<br/>Puntos: ' + (h.puntos || 0) + '<br/>Periodo: ' + (h.periodo_key || '');
+          var s = '<b>' + this.x + '</b>';
+          $.each(this.points || [], function () {
+            s += '<br/>' + this.series.name + ': ' + formatValor(tipo, this.y) + ' ' + unit;
+          });
+          s += '<br/>Puntos: ' + puntos;
+          return s;
         }
       },
-      series: [{ name: 'Valor', data: vals, color: '#3598dc' }],
+      series: [
+        { name: 'Meta', data: metaVals, color: '#95A5A6' },
+        { name: 'Progreso', data: progVals, color: '#3598dc' }
+      ],
       credits: { enabled: false }
     });
   }
 
   function renderTable(goals) {
-    var $tb = $('#table_progreso tbody').empty();
+    var $tb = $('#table_progreso tbody');
+    if (!$tb.length) { return; }
+    $tb.empty();
     var rows = [];
     (goals || []).forEach(function (g) {
       (g.history || []).forEach(function (h) {
@@ -198,32 +204,91 @@
     });
   }
 
-  function load() {
+  function applyGoals(goals) {
+    ['clientes_dia', 'prestamos_semana'].forEach(function (tipo) {
+      var goal = null;
+      (goals || []).forEach(function (g) { if (g.tipo === tipo) goal = g; });
+      if (!goal) {
+        goal = { tipo: tipo, nombre: tipo, niveles: [], current: null, history: [] };
+      }
+      try {
+        renderLevelChart(goal);
+      } catch (err) { /* keep other panels */ }
+    });
+    renderTable(goals);
+  }
+
+  function load(done) {
     var idUser = selectedUserId();
+    if (idUser <= 0) {
+      if (typeof done === 'function') { done(false); }
+      return;
+    }
     $.post(base_url + 'ajax/metas_progreso_data', { id_user: idUser }, function (res) {
       try { if (typeof res === 'string') res = JSON.parse(res); } catch (e) { res = {}; }
-      if (!res || !res.ok) return;
-      var goals = res.goals || [];
-      ['clientes_dia', 'prestamos_semana'].forEach(function (tipo) {
-        var goal = null;
-        goals.forEach(function (g) { if (g.tipo === tipo) goal = g; });
-        if (!goal) {
-          goal = { tipo: tipo, nombre: tipo, niveles: [], current: null, history: [] };
-        }
-        try {
-          renderLevelChart(goal);
-        } catch (err) {
-          /* keep other panels + historial rendering */
-        }
-      });
-      renderTable(goals);
+      if (!res || !res.ok) {
+        if (typeof done === 'function') { done(false); }
+        return;
+      }
+      applyGoals(res.goals || []);
+      if (typeof done === 'function') { done(true); }
+    }).fail(function () {
+      if (typeof done === 'function') { done(false); }
     });
   }
 
-  $(function () {
-    if (!(window.metasProgresoConfig && metasProgresoConfig.isVentor)) {
-      $('#meta_user').on('change', load);
+  function reflowCharts() {
+    setTimeout(function () {
+      if (charts.clientes_dia) { try { charts.clientes_dia.reflow(); } catch (e) {} }
+      if (charts.prestamos_semana) { try { charts.prestamos_semana.reflow(); } catch (e) {} }
+    }, 50);
+  }
+
+  function openMetasProgresoModal() {
+    var $modal = $('#modal_metas_progreso');
+    if (!$modal.length) {
+      window.location.href = base_url + 'ventor/lista_tarjetas?metas=1';
+      return;
     }
-    load();
+    function afterShow() {
+      load(function () { reflowCharts(); });
+    }
+    if ($modal.hasClass('in') || $modal.hasClass('show')) {
+      afterShow();
+      return;
+    }
+    $modal.one('shown.bs.modal', afterShow);
+    $modal.modal('show');
+  }
+
+  window.openMetasProgresoModal = openMetasProgresoModal;
+
+  $(function () {
+    var c = cfg();
+
+    if (!c.isVentor && !c.modalMode) {
+      $('#meta_user').on('change', function () { load(); });
+      load();
+    }
+
+    if (c.modalMode || $('#modal_metas_progreso').length) {
+      $(document).on('click', '.js-open-metas', function (e) {
+        e.preventDefault();
+        openMetasProgresoModal();
+      });
+      $('#modal_metas_progreso').on('hidden.bs.modal', function () {
+        destroyAllCharts();
+      });
+      if (c.autoOpen) {
+        openMetasProgresoModal();
+        if (window.history && window.history.replaceState) {
+          try {
+            var u = new URL(window.location.href);
+            u.searchParams.delete('metas');
+            window.history.replaceState({}, '', u.pathname + u.search);
+          } catch (err) { /* ignore */ }
+        }
+      }
+    }
   });
 })(jQuery, window);

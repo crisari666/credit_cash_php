@@ -8,6 +8,7 @@
 		<div class="row">
 			<form id="form_tarjeta" method="POST" role="form" autocomplete="off">
 				<input type="hidden" id="id_cliente" value="">
+				<input type="hidden" id="cliente_existente" value="0">
 				<div class="col-md-4"><div class="form-group">
 					<div class="input-group ui-widget">
 						<div class="input-group-addon bold bg-blue-ebonyclay bg-font-blue-ebonyclay">Fecha</div>
@@ -15,10 +16,19 @@
 					</div>
 				</div></div>
 				<div class="col-md-4"><div class="form-group">
+					<label class="control-label bold" for="name" style="display:block;">Nombre</label>
 					<div class="input-group ui-widget">
-						<div class="input-group-addon bold bg-blue-ebonyclay bg-font-blue-ebonyclay">Nombre</div>
-						<input type="text" id="name" class="form-control" id="" required="true" placeholder="Buscar o escribir">
+						<input type="text" id="name" class="form-control" required="true" placeholder="Escribir nombre" aria-label="Nombre del cliente">
+						<span class="input-group-btn">
+							<button type="button" class="btn btn-default" id="btn_cliente_existente" data-toggle="modal" data-target="#modalBuscarCliente" title="Buscar cliente existente" aria-label="Cliente existente">
+								Cliente existente
+							</button>
+						</span>
 					</div>
+					<p id="cliente_existente_badge" class="help-block" style="display:none;margin-bottom:0;">
+						<span class="label label-success">Cliente vinculado</span>
+						<button type="button" class="btn btn-link btn-xs" id="btn_quitar_cliente" style="padding-left:6px;">Quitar</button>
+					</p>
 				</div></div>
 				<div class="col-md-4"><div class="form-group">
 					<div class="input-group ui-widget">
@@ -169,6 +179,7 @@
 <? include __DIR__."/modals/add_card_position_modal.php" ?>
 <? include __DIR__."/modals/add_card_images_modal.php" ?>
 <? include __DIR__."/modals/image_preview_modal.php" ?>
+<? include __DIR__."/modals/buscar_cliente_modal.php" ?>
 <script src="<? echo base_url(); ?>assets/global/plugins/bootstrap-datepicker/js/bootstrap-datepicker.min.js" type="text/javascript"></script>
 <link href="<? echo base_url(); ?>assets/global/plugins/bootstrap-timepicker/css/bootstrap-timepicker.min.css" rel="stylesheet" type="text/css" />
 <script src="<? echo base_url(); ?>assets/global/plugins/bootstrap-timepicker/js/bootstrap-timepicker.min.js" type="text/javascript"></script>

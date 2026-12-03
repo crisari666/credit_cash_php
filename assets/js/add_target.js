@@ -10,9 +10,34 @@ $(document).ready(function(){
 	setupTypedFotos();
 	setupStackedModals();
 	setupClienteAutocomplete();
+	setupBuscarClienteModal();
 	porcent = $('#porcentaje');
 	if (window.CuadreLock) { window.CuadreLock.applyUi(); }
 });
+function applyClienteLink(item){
+	if (!item) return;
+	$('#id_cliente').val(item.value || item.id || '');
+	$('#cliente_existente').val('1');
+	$('#name').val(item.nombre || item.label || '');
+	if (item.tel) $('#tel').val(item.tel);
+	if (item.direccion) $('#direccion').val(item.direccion);
+	if (item.ocupacion) $('#ocupacion').val(item.ocupacion);
+	if (item.documento_id) $('#documento_id').val(item.documento_id);
+	clienteFotosFlags = {
+		documento: (item.fotos && item.fotos.documento) ? 1 : 0,
+		casa: (item.fotos && item.fotos.casa) ? 1 : 0,
+		trabajo: (item.fotos && item.fotos.trabajo) ? 1 : 0
+	};
+	$('#cliente_existente_badge').show();
+	updateImagenesBadge();
+}
+function clearClienteLink(){
+	$('#id_cliente').val('');
+	$('#cliente_existente').val('0');
+	clienteFotosFlags = { documento: 0, casa: 0, trabajo: 0 };
+	$('#cliente_existente_badge').hide();
+	updateImagenesBadge();
+}
 function setupClienteAutocomplete(){
 	if (!$('#name').length || !$.fn.autocomplete) return;
 	$('#name').autocomplete({
@@ -24,25 +49,85 @@ function setupClienteAutocomplete(){
 			});
 		},
 		select: function(event, ui){
-			$('#id_cliente').val(ui.item.value);
-			$('#name').val(ui.item.nombre || ui.item.label);
-			if (ui.item.tel) $('#tel').val(ui.item.tel);
-			if (ui.item.direccion) $('#direccion').val(ui.item.direccion);
-			if (ui.item.ocupacion) $('#ocupacion').val(ui.item.ocupacion);
-			if (ui.item.documento_id) $('#documento_id').val(ui.item.documento_id);
-			clienteFotosFlags = {
-				documento: (ui.item.fotos && ui.item.fotos.documento) ? 1 : 0,
-				casa: (ui.item.fotos && ui.item.fotos.casa) ? 1 : 0,
-				trabajo: (ui.item.fotos && ui.item.fotos.trabajo) ? 1 : 0
-			};
-			updateImagenesBadge();
+			applyClienteLink(ui.item);
 			return false;
 		}
 	});
 	$('#name').on('input', function(){
-		if (!$('#id_cliente').val()) {
-			clienteFotosFlags = { documento: 0, casa: 0, trabajo: 0 };
+		if ($('#cliente_existente').val() === '1' && !$('#id_cliente').val()) {
+			clearClienteLink();
 		}
+	});
+	$('#btn_quitar_cliente').on('click', function(){
+		clearClienteLink();
+	});
+}
+function setupBuscarClienteModal(){
+	var debounceTimer = null;
+	var lastTerm = '';
+	function renderEmpty(msg){
+		$('#buscar_cliente_results').html(
+			'<tr class="js-buscar-empty"><td colspan="4" class="text-muted text-center">' +
+			(msg || 'No hay coincidencias. Prueba otro nombre o telefono.') +
+			'</td></tr>'
+		);
+	}
+	function renderRows(rows){
+		if (!rows || !rows.length) {
+			renderEmpty();
+			return;
+		}
+		var html = '';
+		rows.forEach(function(r, idx){
+			var nombre = $('<div/>').text(r.nombre || r.label || '').html();
+			var tel = $('<div/>').text(r.tel || '—').html();
+			var doc = $('<div/>').text(r.documento_id || '—').html();
+			html += '<tr class="js-buscar-row" data-idx="' + idx + '">' +
+				'<td class="bold">' + nombre + '</td>' +
+				'<td>' + tel + '</td>' +
+				'<td>' + doc + '</td>' +
+				'<td class="text-center">' +
+				'<button type="button" class="btn btn-xs btn-primary js-usar-cliente">Usar cliente</button>' +
+				'</td></tr>';
+		});
+		$('#buscar_cliente_results').html(html).data('rows', rows);
+	}
+	function search(term){
+		term = $.trim(term || '');
+		if (term.length < 2) {
+			renderEmpty('Escribe para buscar clientes.');
+			$('#buscar_cliente_loading').hide();
+			return;
+		}
+		if (term === lastTerm) return;
+		lastTerm = term;
+		$('#buscar_cliente_loading').show();
+		$.post(base_url + 'ajax/autocomplete', { term: term }, function(data){
+			$('#buscar_cliente_loading').hide();
+			try { if (typeof data === 'string') data = JSON.parse(data); } catch (e) { data = []; }
+			renderRows(data || []);
+		}).fail(function(){
+			$('#buscar_cliente_loading').hide();
+			renderEmpty('No se pudo buscar. Intenta de nuevo.');
+		});
+	}
+	$('#modalBuscarCliente').on('shown.bs.modal', function(){
+		lastTerm = '';
+		$('#buscar_cliente_q').val('').focus();
+		renderEmpty('Escribe para buscar clientes.');
+	});
+	$('#buscar_cliente_q').on('input', function(){
+		var term = $(this).val();
+		clearTimeout(debounceTimer);
+		debounceTimer = setTimeout(function(){ search(term); }, 250);
+	});
+	$('#buscar_cliente_results').on('click', '.js-usar-cliente', function(){
+		var idx = parseInt($(this).closest('tr').data('idx'), 10);
+		var rows = $('#buscar_cliente_results').data('rows') || [];
+		var item = rows[idx];
+		if (!item) return;
+		applyClienteLink(item);
+		$('#modalBuscarCliente').modal('hide');
 	});
 }
 function docsCompletos(){
@@ -83,6 +168,7 @@ function docsCompletos(){
 			fd.append('ocupacion', $('#ocupacion').val());
 			fd.append('documento_id', $('#documento_id').val() || '');
 			fd.append('id_cliente', $('#id_cliente').val() || '');
+			fd.append('cliente_existente', $('#cliente_existente').val() || '0');
 			fd.append('prestamo', $('#prestamo').val());
 			fd.append('total', $('#total_pago').val());
 			fd.append('diario', $('#diario').val());
@@ -112,6 +198,11 @@ function docsCompletos(){
 					if(r && r.error === 'docs_requeridos'){
 						$('#alert_docs').show();
 						$('#modalAddCardImages').modal('show');
+						return;
+					}
+					if(r && (r.error === 'cliente_requerido' || r.error === 'cliente_no_encontrado')){
+						alert(r.msg || 'Cliente existente invalido');
+						$('#modalBuscarCliente').modal('show');
 						return;
 					}
 					if(r == '1' || (r && r.response != undefined && r.response == '1')){

@@ -324,6 +324,7 @@ class Ajax extends CI_Controller {
 			if($this->_block_if_cuadre_cerrado($id_ventor)){ return; }
 			$documento_id = isset($_POST['documento_id']) ? trim($_POST['documento_id']) : '';
 			$id_cliente_in = isset($_POST['id_cliente']) ? (int)$_POST['id_cliente'] : 0;
+			$cliente_existente = isset($_POST['cliente_existente']) ? (int)$_POST['cliente_existente'] : 0;
 			$id_card_origen = isset($_POST['id_card_origen']) ? (int)$_POST['id_card_origen'] : 0;
 			$lat = isset($_POST['lat']) ? $_POST['lat'] : 'null';
 			$lng = isset($_POST['lng']) ? $_POST['lng'] : 'null';
@@ -332,6 +333,27 @@ class Ajax extends CI_Controller {
 			if($parsed['lat'] !== null && ($lat === 'null' || $lat === '' || $lat === null)){
 				$lat = $parsed['lat'];
 				$lng = $parsed['lng'];
+			}
+			if($cliente_existente === 1){
+				if($id_cliente_in <= 0){
+					echo json_encode(array(
+						'ok' => 0,
+						'response' => 0,
+						'error' => 'cliente_requerido',
+						'msg' => 'Selecciona un cliente existente'
+					));
+					return;
+				}
+				$existing_cli = $this->db->query('SELECT id FROM clientes WHERE id='.$id_cliente_in.' LIMIT 1')->row();
+				if(!$existing_cli){
+					echo json_encode(array(
+						'ok' => 0,
+						'response' => 0,
+						'error' => 'cliente_no_encontrado',
+						'msg' => 'El cliente seleccionado no existe'
+					));
+					return;
+				}
 			}
 			$id_cliente = $this->Main_model->upsert_cliente(array(
 				'id_cliente' => $id_cliente_in,

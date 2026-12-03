@@ -48,6 +48,7 @@ License: You must have a valid license purchased only from themeforest(the above
 		<script src="<? echo base_url() ?>assets/js/jquery.number.min.js" type="text/javascript"></script>
 		<link href="<? echo base_url(); ?>assets/layouts/layout3/css/custom.min.css" rel="stylesheet" type="text/css" />
 		<link href="<? echo base_url(); ?>assets/css/styles.css?<? echo strtotime(date('Y-m-d H:i:s')); ?>" rel="stylesheet" type="text/css" />
+		<link href="<? echo base_url(); ?>assets/css/app_drawer.css?<? echo strtotime(date('Y-m-d H:i:s')); ?>" rel="stylesheet" type="text/css" />
 		<!-- END THEME LAYOUT STYLES -->
 		<link rel="shortcut icon" href="<? echo base_url() ?>assets/img/icon.png" /> </head>
 	<!-- END HEAD -->
@@ -112,6 +113,7 @@ License: You must have a valid license purchased only from themeforest(the above
 		<!-- END THEME GLOBAL SCRIPTS -->
 		<!-- BEGIN THEME LAYOUT SCRIPTS -->
 		<script src="<? echo base_url(); ?>assets/layouts/layout3/scripts/layout.min.js" type="text/javascript"></script>
+		<script src="<? echo base_url(); ?>assets/js/app_drawer.js?<? echo strtotime(date('Y-m-d H:i:s')); ?>" type="text/javascript"></script>
 		<!-- END THEME LAYOUT SCRIPTS -->
 		<?php if (isset($_SESSION['data_user']) && $_SESSION['data_user']->level === 'ventor'): ?>
 			<?php include __DIR__.'/admin/components/location_required_modal.php'; ?>

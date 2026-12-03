@@ -1,0 +1,220 @@
+/* Credit Cash mobile app bar + left drawer */
+.cc-appbar {
+  position: sticky;
+  top: 0;
+  z-index: 1040;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 52px;
+  padding: 0 8px 0 4px;
+  background: #fff;
+  border-bottom: 1px solid #e2e8f0;
+  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.04);
+}
+
+.cc-appbar-toggle,
+.cc-appbar-exit,
+.cc-drawer-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #0f172a;
+  cursor: pointer;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cc-appbar-toggle:focus,
+.cc-appbar-exit:focus,
+.cc-drawer-close:focus,
+.cc-drawer-nav a:focus {
+  outline: 2px solid #3598dc;
+  outline-offset: 2px;
+}
+
+.cc-hamburger {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 20px;
+  height: 14px;
+}
+
+.cc-hamburger span {
+  display: block;
+  height: 2px;
+  border-radius: 1px;
+  background: #0f172a;
+  transition: transform 200ms ease, opacity 200ms ease;
+}
+
+.cc-appbar.is-open .cc-hamburger span:nth-child(1) {
+  transform: translateY(6px) rotate(45deg);
+}
+
+.cc-appbar.is-open .cc-hamburger span:nth-child(2) {
+  opacity: 0;
+}
+
+.cc-appbar.is-open .cc-hamburger span:nth-child(3) {
+  transform: translateY(-6px) rotate(-45deg);
+}
+
+.cc-appbar-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cc-appbar-exit {
+  font-size: 18px;
+  color: #475569;
+}
+
+.cc-drawer-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 1045;
+  background: rgba(15, 23, 42, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms ease;
+}
+
+.cc-drawer-scrim.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.cc-drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1050;
+  display: flex;
+  flex-direction: column;
+  width: min(300px, 86vw);
+  height: 100%;
+  max-height: 100dvh;
+  background: #1e293b;
+  color: #f8fafc;
+  box-shadow: 4px 0 24px rgba(15, 23, 42, 0.35);
+  transform: translateX(-105%);
+  transition: transform 220ms ease;
+  overflow: hidden;
+}
+
+.cc-drawer.is-open {
+  transform: translateX(0);
+}
+
+.cc-drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 56px;
+  padding: 8px 8px 8px 16px;
+  border-bottom: 1px solid rgba(248, 250, 252, 0.12);
+}
+
+.cc-drawer-brand {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.cc-drawer-close {
+  color: #f8fafc;
+  font-size: 18px;
+}
+
+.cc-drawer-nav {
+  list-style: none;
+  margin: 0;
+  padding: 8px 0 24px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.cc-drawer-section {
+  padding: 14px 16px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+
+.cc-drawer-nav a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 10px 16px;
+  color: #f8fafc;
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background 150ms ease;
+}
+
+.cc-drawer-nav a:hover,
+.cc-drawer-nav a:active {
+  background: rgba(248, 250, 252, 0.08);
+  color: #fff;
+  text-decoration: none;
+}
+
+.cc-drawer-nav a i {
+  width: 20px;
+  text-align: center;
+  color: #94a3b8;
+}
+
+.cc-drawer-nav a.cc-drawer-exit {
+  color: #fecaca;
+}
+
+.cc-drawer-nav a.cc-drawer-exit i {
+  color: #f87171;
+}
+
+body.cc-drawer-open {
+  overflow: hidden;
+}
+
+/* Offset content under sticky app bar on small screens */
+@media (max-width: 1199px) {
+  body {
+    padding-top: 0;
+  }
+}
+
+@media (min-width: 1200px) {
+  .cc-appbar,
+  .cc-drawer,
+  .cc-drawer-scrim {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-drawer,
+  .cc-drawer-scrim,
+  .cc-hamburger span,
+  .cc-drawer-nav a {
+    transition: none;
+  }
+}

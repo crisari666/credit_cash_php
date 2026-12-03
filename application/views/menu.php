@@ -187,7 +187,7 @@
 			e.preventDefault();
 			var tr = $(this).closest('tr');
 			var id = $(tr).attr('data-id');
-			var tr_ = '<tr id="card"><td colspan="5"><i class="fa fa-spin fa-spinner"></i></td><td></td></tr>';
+			var tr_ = '<tr id="card"><td colspan="7"><i class="fa fa-spin fa-spinner"></i></td><td></td></tr>';
 			if($(tr).next('#card').length == 0){
 				$.ajax({
 					url: base_url+'ajax/load_card/'+id,

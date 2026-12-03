@@ -279,7 +279,7 @@ class Main_model extends CI_Model {
 		ORDER BY cards.pos ASC');
 		return $sql;
 	}
-	public function capital_list_ca/rds_ventor($id){
+	public function capital_list_cards_ventor($id){
 		$level = $_SESSION['data_user']->level;
 		$sql = $this->db->query('SELECT * FROM cards WHERE id_ventor="'.$id.'" AND saldo_pendiente<>"0"');
 		return $sql;
